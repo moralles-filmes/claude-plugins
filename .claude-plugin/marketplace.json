@@ -51,7 +51,7 @@
                     {
                         "name":  "frontend-premium-br",
                         "source":  "./frontend-premium-br",
-                        "description":  "Frontend premium, 3D e animações cinematográficas para sites e landing pages dentro do Padrão SaaS: skill futuristic-web-design (direção de arte, R3F/Three.js, GSAP+Lenis, tipografia cinética, shaders, microinterações, orçamento de performance mobile e acessibilidade) com catálogo de 10 bibliotecas, skill web-animation-design e MCPs Magic UI e shadcn (registro React Bits) em versão fixada. 3D fica no site público, nunca nas telas do app. 2 skills, 2 MCPs."
+                        "description":  "Frontend premium, 3D e animações cinematográficas para sites e landing pages dentro do Padrão SaaS: skill futuristic-web-design (direção de arte, R3F/Three.js, GSAP+Lenis, tipografia cinética, shaders, microinterações, orçamento de performance mobile e acessibilidade) com catálogo de 10 bibliotecas, skill web-3d-field-guide (stack 3D, pipeline GLB, luz, orçamentos, debug e deploy), skill web-animation-design e MCPs Magic UI e shadcn (registro React Bits) em versão fixada. 3D fica no site público, nunca nas telas do app. 3 skills, 2 MCPs."
                     }
                 ]
 }

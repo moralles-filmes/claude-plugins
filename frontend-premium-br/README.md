@@ -7,6 +7,7 @@ Sites premium, 3D e animações cinematográficas, dentro do Padrão SaaS. O plu
 | Peça | Tipo | Uso |
 |---|---|---|
 | `futuristic-web-design` | skill | Direção de arte, WebGL/R3F, scroll storytelling, tipografia cinética, shaders, microinterações, com orçamento de performance e acessibilidade. Ativa sozinha quando o pedido fala em site/landing 3D, futurista, imersivo ou cinematográfico. Chamada explícita: `/frontend-premium-br:futuristic-web-design`. |
+| `web-3d-field-guide` | skill | Engenharia de base do 3D: escolha Spline/model-viewer/Three/R3F, cena comentada, interações, pipeline GLB (export, compressão, auto-fit), luz e materiais, orçamentos numéricos, tabela de debug e checklist de deploy. Ativa ao implementar, depurar ou otimizar cena 3D. Chamada explícita: `/frontend-premium-br:web-3d-field-guide`. |
 | `web-animation-design` | skill | Curvas, durações, springs e reduced-motion para UI (cópia MIT de `vercel-labs/open-agents`, ver `skills/web-animation-design/NOTICE.md`). Vale também nas telas do app. |
 | `magicui` | MCP | `@magicuidesign/mcp@2.0.0` — busca componentes Magic UI. Só faz GET em `magicui.design`, sem chave. |
 | `shadcn` | MCP | `shadcn@4.22.1 mcp` — busca e instala itens de registros shadcn (inclusive React Bits) a partir do `components.json` do projeto. |
