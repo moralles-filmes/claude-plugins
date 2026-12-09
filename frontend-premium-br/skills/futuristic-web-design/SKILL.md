@@ -57,6 +57,8 @@ Sites que parecem dirigidos, não montados. A experiência tem uma ideia visual,
 
 Detalhes, versões e links oficiais: [references/catalogo.md](references/catalogo.md). Trechos prontos: [references/receitas.md](references/receitas.md).
 
+Engenharia de base (escolha Spline/model-viewer/Three/R3F, cena comentada, pipeline GLB com compressão e auto-fit, luz e materiais, orçamentos numéricos, tabela de debug, checklist de deploy): skill irmã `web-3d-field-guide`.
+
 ## 4. Orçamento de performance (não negociável)
 
 Meça; não estime. Alvos num celular médio (Moto G / Galaxy A, 4G, CPU 4× mais lenta no DevTools):
