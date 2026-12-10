@@ -1,6 +1,6 @@
 # saas-builder-br
 
-> Orquestrador central + 8 subagents especializados para construir SaaS multi-tenant em Vite + React + TypeScript / Supabase / Vercel — com gates de segurança plugados no [`saas-shield-br`](../saas-shield-br) e gate de qualidade de código no [`code-health`](../code-health).
+> Orquestrador central + 8 subagents especializados para construir SaaS multi-tenant em Vite + React + TypeScript / Supabase / Vercel ou Cloudflare — com gates de segurança plugados no [`saas-shield-br`](../saas-shield-br) e gate de qualidade de código no [`code-health`](../code-health).
 
 ## Por que existe
 
@@ -32,7 +32,7 @@ Resultado prático: você descreve a ideia em linguagem natural (`/novo-saas <co
                 ┌────────────┐ ┌──────┐ ┌─────────┐
                 │integrador- │ │ qa-  │ │devops-  │
                 │apis (LLM,  │ │testes│ │ci       │
-                │WhatsApp)   │ │      │ │(Vercel) │
+                │WhatsApp)   │ │      │ │(deploy) │
                 └────────────┘ └──────┘ └─────────┘
 
 GATES AUTOMÁTICOS:
@@ -42,7 +42,7 @@ GATES AUTOMÁTICOS:
   Fase 6 (code_health)         → /saas-audit-br:audit --audit-only  [saas-audit-br]
                                   (code-health + saas-shield-br + processo/dados/IA)
   Fase 7 (security_audit)      → confirmação no REPORT após correções  [saas-audit-br]
-  Antes da Fase 8 (deploy)     → vercel-deploy-guard      [saas-shield-br]
+  Antes da Fase 8 (deploy)     → vercel-deploy-guard ou cloudflare-deploy-guard [saas-shield-br]
 ```
 
 ## Conteúdo
@@ -111,7 +111,7 @@ Este plugin **assume que `saas-shield-br`, `code-health` e `saas-audit-br` estã
 | Pós-integrações | Antes de commit final | saas-shield-br | `secret-hunter` |
 | Fase 6 — Auditoria | Frontend + integrações completos | saas-audit-br | `/saas-audit-br:audit --audit-only` (você roda) |
 | Fase 7 — Confirmação | Após as correções | saas-audit-br | `REPORT.md` sem P0/P1 em aberto |
-| Pré-deploy | Antes do primeiro deploy | saas-shield-br | `vercel-deploy-guard` (skill) |
+| Pré-deploy | Antes do primeiro deploy | saas-shield-br | `vercel-deploy-guard` ou `cloudflare-deploy-guard` (skill, conforme a hospedagem) |
 
 **Por que essa divisão**: cada plugin tem foco. `saas-shield-br` cuida de **segurança** (RLS, secrets, multi-tenant). `code-health` cuida de **qualidade funcional** (botão sem handler, rota quebrada, mock em produção, stub esquecido). `saas-audit-br` **orquestra a auditoria completa** (os dois anteriores + processo, dados e IA, deduplicados por causa raiz). `saas-builder-br` **constrói** e dispara os gates pontuais; a auditoria completa fica num lugar só, sem lista duplicada de auditores.
 
@@ -147,7 +147,7 @@ Backend:     Supabase (Postgres + Auth + Edge Functions Deno + Storage + Realtim
 Multi-tenant: Padrão SaaS, arquétipo E (empresa → filial, permissões <modulo>.<submodulo>.<acao>);
              projeto existente: arquétipo A–D declarado no .claude/tenancy-profile.yml
 Tests:       Vitest + Testing Library + MSW + Playwright
-Deploy:      Vercel (frontend) + Supabase (DB + edge)
+Deploy:      Vercel ou Cloudflare (frontend) + Supabase (DB + edge)
 CI:          GitHub Actions
 Integrações: OpenAI / Anthropic / Gemini / Z-API / WhatsApp Cloud API
 ```
@@ -225,7 +225,7 @@ Versão atual: **1.7.0**. Histórico completo em [CHANGELOG.md](./CHANGELOG.md).
 
 - Projeto novo nasce no arquétipo E do Padrão SaaS em todos os agentes; A–D só para projeto existente.
 - Frontend: empresa ativa na URL, adapter `api.ts` por módulo, filtro por empresa/filial em toda query, chaves pelo `companyId`, transição crítica por RPC.
-- Sem cópias divergentes: SQL pelo `saas-shield-br:supabase-migrator`, Edge Function pelo `edge-function-guard`, `vercel.json` pelo `vercel-deploy-guard`.
+- Sem cópias divergentes: SQL pelo `saas-shield-br:supabase-migrator`, Edge Function pelo `edge-function-guard`, `vercel.json` pelo `vercel-deploy-guard`, `wrangler.jsonc` e `_headers` pelo `cloudflare-deploy-guard`.
 - CI com banco local e pgTAP no PR; produção só com aprovação manual num Environment protegido.
 - Tokens de WhatsApp de cada cliente no Supabase Vault.
 

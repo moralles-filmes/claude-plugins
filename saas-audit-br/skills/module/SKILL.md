@@ -66,7 +66,8 @@ Exemplos:
 
 ### Sempre considerar
 - `tenant-isolation-auditor` se multi-tenant;
-- `identity-access-auditor` se houver permissões;
+- `identity-access-auditor` se houver permissões ou rota que recebe ID de recurso (IDOR);
+- `app-security-auditor` se o módulo recebe entrada do usuário, renderiza conteúdo, valida código (OTP, recuperação) ou grava valor (preço, total, desconto, status);
 - `functional-auditor`;
 - `business-process-auditor`.
 
@@ -81,7 +82,7 @@ Exemplos:
 
 Rode os independentes em paralelo.
 
-Uma verificação, um dono (mesma divisão da Fase 3 da skill `audit`): `rls-auditor` fica com policies/grants do SQL do módulo; `tenant-isolation-auditor` fica com os caminhos de código do módulo (telas, Edge Functions, server code, chamadas `.rpc()`/`.from()`) e não re-revisa policies; `migration-validator` só entra com migration nova/alterada, focado em idempotência, reversibilidade e compatibilidade.
+Uma verificação, um dono (mesma divisão da Fase 3 da skill `audit`): `rls-auditor` fica com policies/grants do SQL do módulo; `tenant-isolation-auditor` fica com os caminhos de código do módulo (telas, Edge Functions, server code, chamadas `.rpc()`/`.from()`) e não re-revisa policies; `app-security-auditor` fica com entrada e saída (XSS, injection, códigos de verificação, valor vindo do cliente) e não re-audita papel nem tenant; `migration-validator` só entra com migration nova/alterada, focado em idempotência, reversibilidade e compatibilidade.
 
 Forneça a cada agent: mapa do módulo, tenancy-profile resolvido (ou `sem multi-tenant`/`INCONCLUSIVE`), escopo (arquivos/camadas do módulo) e o que fica com outro agente.
 

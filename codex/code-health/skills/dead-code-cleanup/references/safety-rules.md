@@ -19,7 +19,7 @@ Nunca, em hipótese alguma, remova ou edite:
 
 - `.git/`
 - `node_modules/`, `.pnpm-store/`, `.yarn/`
-- `.next/`, `out/`, `dist/`, `build/`, `.vercel/`, `.netlify/`
+- `.next/`, `out/`, `dist/`, `build/`, `.vercel/`, `.wrangler/`, `.open-next/`, `.netlify/`
 - `coverage/`, `.nyc_output/`
 - `.turbo/`, `.cache/`, `.parcel-cache/`
 - Lockfiles (`*-lock.json`, `*.lock`, `*-lock.yaml`)

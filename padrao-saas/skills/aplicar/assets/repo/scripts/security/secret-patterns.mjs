@@ -125,6 +125,13 @@ export const SECRET_PATTERNS = [
     regex: /\bnpm_[A-Za-z0-9]{36}(?![A-Za-z0-9])/g,
   },
   {
+    id: 'cloudflare-api-token',
+    name: 'Cloudflare API token ou Global API Key (cfat_/cfut_/cfk_/cfoat_)',
+    // Formato com prefixo (2026): prefixo + 40 caracteres + checksum. Token antigo, sem prefixo,
+    // só é pego pelo nome da variável em .env/.dev.vars (env-public.mjs).
+    regex: /\bcf(?:at|ut|k|oat)_[A-Za-z0-9_-]{40,}/g,
+  },
+  {
     id: 'github-token',
     name: 'GitHub token (ghp_/gho_/ghs_/ghu_/ghr_)',
     regex: /\b(?:ghp|gho|ghs|ghu|ghr)_[A-Za-z0-9]{36}\b/g,

@@ -22,12 +22,15 @@ Use quando o `secret-scan.mjs`, o hook, o `secret-hunter`, o gitleaks ou um aler
 | GitHub (`ghp_`, `github_pat_`…) | Revogue em Settings → Developer settings. Token de GitHub App: regenere a private key. |
 | npm (`npm_…`) | Revogue em npmjs.com → Access Tokens e confira se houve publicação que você não fez. |
 | Vercel token | Revogue em Account Settings → Tokens. |
+| Cloudflare API token (`cfat_…`, `cfut_…` ou o formato antigo, sem prefixo) | Apague ou role o token no painel: token de conta em Manage Account → Account API Tokens; token de usuário em My Profile → API Tokens (confira o nome atual dos menus na documentação). Emita outro com o menor escopo e com validade. Em repositório público o GitHub avisa a Cloudflare, que revoga sozinha; em repositório privado ninguém revoga por você. Confira o audit log da conta no período: quem tem o token publica código no seu Worker, e esse código lê os secrets do Worker. Houve deploy que você não fez? Rotacione também os secrets do Worker. |
+| Cloudflare Global API Key (`cfk_…`) | Troque em My Profile → API Tokens → Global API Key. Ela tem acesso total: trate como comprometimento da conta inteira (DNS, Workers, R2) e passe o CI para token de conta com escopo. |
+| Secret de Worker (valor que estava em `vars`, em `.dev.vars` versionado ou em log) | Rotacione no provedor que emitiu a chave (linhas acima) e grave a nova com `wrangler secret put <NOME>` em cada ambiente. Tirar o valor de `vars` não basta: ele continua no histórico do Git. |
 | Senha de banco (URL `postgres://…`) | Troque a senha do usuário do banco e atualize as connection strings. |
 | Chave privada (PEM) | Gere par novo, troque onde a pública é confiada, revogue o certificado se houver. |
 
 ## 2. Trocar em todos os ambientes e fazer deploy
 
-Vercel (Production **e** Preview), secrets das Edge Functions (`supabase secrets set`), GitHub Actions secrets/Environments, workers, cron, `.env.local` das máquinas de dev, apps mobile. Faça o deploy e confirme que o sistema funciona com a chave nova **antes** de desativar a antiga, quando o provedor permitir as duas ao mesmo tempo.
+Vercel (Production **e** Preview), Cloudflare (`wrangler secret put` em cada ambiente, que é um Worker separado, e as Build variables do Workers Builds), secrets das Edge Functions (`supabase secrets set`), GitHub Actions secrets/Environments, workers, cron, `.env.local` e `.dev.vars` das máquinas de dev, apps mobile. Na Cloudflare, `wrangler secret put` publica na hora uma versão nova do Worker. Faça o deploy e confirme que o sistema funciona com a chave nova **antes** de desativar a antiga, quando o provedor permitir as duas ao mesmo tempo.
 
 ## 3. Provar que a chave antiga morreu
 
@@ -39,6 +42,8 @@ curl -s -o /dev/null -w '%{http_code}\n' "$SUPABASE_URL/rest/v1/" \
   -H "apikey: $(cat /tmp/chave-antiga)" -H "Authorization: Bearer $(cat /tmp/chave-antiga)"
 # OpenAI: esperado 401
 curl -s -o /dev/null -w '%{http_code}\n' https://api.openai.com/v1/models -H "Authorization: Bearer $(cat /tmp/chave-antiga)"
+# Cloudflare (token de usuário): esperado 401. Token de conta: /client/v4/accounts/<ACCOUNT_ID>/tokens/verify
+curl -s -o /dev/null -w '%{http_code}\n' https://api.cloudflare.com/client/v4/user/tokens/verify -H "Authorization: Bearer $(cat /tmp/chave-antiga)"
 shred -u /tmp/chave-antiga 2>/dev/null || rm -P /tmp/chave-antiga 2>/dev/null || rm -f /tmp/chave-antiga
 ```
 

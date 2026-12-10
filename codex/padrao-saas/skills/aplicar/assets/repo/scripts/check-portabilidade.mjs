@@ -58,7 +58,7 @@ const DEFAULTS = {
     '**/adapters/**',
   ],
   ignorar: [
-    '**/node_modules/**', '**/dist/**', '**/build/**', '**/.next/**', '**/.vercel/**',
+    '**/node_modules/**', '**/dist/**', '**/build/**', '**/.next/**', '**/.vercel/**', '**/.wrangler/**', '**/.open-next/**',
     '**/coverage/**', '**/.git/**', '**/.turbo/**', '**/.saas-audit/**', '**/.tasks/**',
     '**/*.test.*', '**/*.spec.*', '**/*_test.*', '**/__tests__/**', 'src/test/**', 'tests/**', 'e2e/**',
     'supabase/migrations/**', 'supabase/tests/**', '**/*.d.ts', 'scripts/**',

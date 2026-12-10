@@ -143,8 +143,8 @@ export function scanLog(repo, revs) {
       findings.push({ commit, file, id: s.id, name: s.name, change })
     }
   }
-  // .env* que entraram ou mudaram nesses commits: o conteúdo daquele commit precisa ser só público
-  const names = git(repo, ['log', '--format=commit %H', '--name-only', '--diff-filter=AM', ...revs, '--', '.env*', ':(glob)**/.env*']).toString('utf8')
+  // .env* e .dev.vars* que entraram ou mudaram nesses commits: o conteúdo daquele commit precisa ser só público
+  const names = git(repo, ['log', '--format=commit %H', '--name-only', '--diff-filter=AM', ...revs, '--', '.env*', ':(glob)**/.env*', '.dev.vars*', ':(glob)**/.dev.vars*']).toString('utf8')
   commit = ''
   for (const line of names.split('\n')) {
     if (line.startsWith('commit ')) { commit = line.slice(7).trim(); continue }

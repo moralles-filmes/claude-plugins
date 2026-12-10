@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [0.5.1] — 2026-12-10
+
+### Alterado
+- Pastas geradas pela Cloudflare (`.wrangler/`, `.open-next/`) entram na lista do que não se varre nem se apaga, ao lado de `.vercel/`: o `supabase-auditor` deixava de contar duas vezes a mesma referência no código compilado.
+
 ## [0.5.0] — 2026-10-24
 
 ### Alterado (cadeia de suprimentos)

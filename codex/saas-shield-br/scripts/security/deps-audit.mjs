@@ -29,13 +29,16 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { dirname, join, relative, resolve } from 'node:path'
+import { delimiter, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
+// Caminho relativo à raiz, sempre com "/": o id do achado (e a exceção registrada em
+// docs/security/exceptions.json) tem de ser o mesmo no Windows e no CI Linux.
+const relPosix = (root, dir) => relative(root, dir).split(sep).join('/') || '.'
 const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb', 'yarn.lock']
 const MANAGER = { 'package-lock.json': 'npm', 'npm-shrinkwrap.json': 'npm', 'pnpm-lock.yaml': 'pnpm', 'bun.lock': 'bun', 'bun.lockb': 'bun', 'yarn.lock': 'yarn' }
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.turbo', '.vercel', 'coverage', 'out', '.output', '.cache', '.expo', 'Pods', '.svelte-kit', '.nuxt'])
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.turbo', '.vercel', '.wrangler', '.open-next', '.vinext', '.cloudflare', 'coverage', 'out', '.output', '.cache', '.expo', 'Pods', '.svelte-kit', '.nuxt'])
 // Roda no build (Vercel/CI) com os segredos do ambiente: para cadeia de suprimentos, conta como produção.
 const BUILD_TIME = /^(vite|@vitejs\/.*|esbuild|rollup|rolldown|@rollup\/.*|webpack|@babel\/.*|babel-.*|postcss.*|tailwindcss|@tailwindcss\/.*|next|@next\/.*|sass|turbo|@swc\/.*|terser|lightningcss|tsup|@sentry\/(webpack|vite|nextjs).*)$/
 const SEV_ORDER = { P0: 0, P1: 1, P2: 2, P3: 3 }
@@ -236,7 +239,17 @@ export function readLock(dir, file) {
 
 // ─── audit do gerenciador ───────────────────────────────────────────────────
 
+// No Windows o comando passa pelo cmd.exe (npm e pnpm são .cmd): gerenciador ausente não vira
+// ENOENT, vira saída 1 com mensagem no idioma do sistema. Confere o PATH antes, sem depender do idioma.
+function onPath(cmd) {
+  if (process.platform !== 'win32') return true // fora do Windows o spawn devolve ENOENT
+  const exts = (process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean)
+  const dirs = (process.env.PATH || '').split(delimiter).filter(Boolean)
+  return dirs.some((d) => exts.some((e) => existsSync(join(d, cmd + e))))
+}
+
 function run(cmd, args, cwd) {
+  if (!onPath(cmd)) return { status: null, stdout: '', stderr: '', error: Object.assign(new Error(`${cmd} ausente`), { code: 'ENOENT' }) }
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 180_000, windowsHide: true, shell: process.platform === 'win32' })
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', error: r.error }
 }
@@ -405,7 +418,7 @@ export function declaredRuntimes(root, dirs) {
   const out = []
   const add = (source, value, kind) => { const v = parseDeclaredNode(value); if (v) out.push({ source, value: String(value).trim(), kind, v }) }
   for (const dir of dirs) {
-    const rel = relative(root, dir) || '.'
+    const rel = relPosix(root, dir)
     const pkg = readJson(join(dir, 'package.json'))
     if (pkg?.engines?.node) {
       const low = rangeLowerBound(pkg.engines.node)
@@ -525,7 +538,7 @@ export function audit({ root = '.', runAudit = true, today = new Date().toISOStr
   const unitDirs = dirs.filter((d) => LOCKFILES.some((f) => existsSync(join(d, f))))
   const workspaceRoots = unitDirs.filter((d) => readJson(join(d, 'package.json'))?.workspaces || existsSync(join(d, 'pnpm-workspace.yaml')))
   for (const dir of dirs) {
-    const rel = relative(root, dir) || '.'
+    const rel = relPosix(root, dir)
     if (unitDirs.includes(dir)) continue
     if (!workspaceRoots.some((u) => dir.startsWith(u + '/') || dir.startsWith(u + '\\'))) {
       findings.push({ kind: 'lockfile', id: `sem-lockfile:${rel}`, severity: 'P2', title: 'Pacote sem lockfile', detail: `${rel}/package.json`, fix: 'Gere e versione o lockfile do gerenciador do projeto; instale no CI com npm ci / --frozen-lockfile.' })
@@ -534,7 +547,7 @@ export function audit({ root = '.', runAudit = true, today = new Date().toISOStr
 
   const pkgsByUnit = []
   for (const dir of unitDirs) {
-    const rel = relative(root, dir) || '.'
+    const rel = relPosix(root, dir)
     const locks = LOCKFILES.filter((f) => existsSync(join(dir, f)))
     const pkg = readJson(join(dir, 'package.json')) ?? {}
     const pm = /^(npm|pnpm|bun|yarn)@/.exec(pkg.packageManager ?? '')?.[1]

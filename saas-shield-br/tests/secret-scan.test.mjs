@@ -191,6 +191,7 @@ const FAKE = {
   'database-url-with-password': () => ['postgresql:', '', 'postgres.abcdefghijklmnopqrst:S3nh4F0rt3@aws-0-sa-east-1.pooler.supabase.com:6543/postgres'].join('/'),
   'npm-access-token': () => ['npm', 'Ab12'.repeat(9)].join('_'),
   'supabase-personal-access-token': () => ['sbp', 'a1b2c3d4e5'.repeat(4)].join('_'),
+  'cloudflare-api-token': () => ['cfat', 'Ab12Cd34'.repeat(6)].join('_'),
 }
 
 test('padrões novos bloqueiam em código (não só em .env)', (t) => {
@@ -253,6 +254,30 @@ test('hook: .env.production com segredo sem formato conhecido bloqueia pelo nome
   const ok = repo(t, { '.env.production': 'NEXT_PUBLIC_SUPABASE_URL=https://abcdefghijklmnopqrst.supabase.co\n', '.env.example': 'SUPABASE_SERVICE_ROLE_KEY=\n' })
   git(ok, 'add', '-A')
   assert.equal(run('git commit -m x', ok).code, 0)
+})
+
+// ─── .dev.vars: segredos locais do Wrangler (Cloudflare), mesmo formato e mesma regra do .env ──
+test('.dev.vars com segredo bloqueia pelo nome (regra, hook e histórico); .example e só público passam', (t) => {
+  assert.equal(envFileProblem('.dev.vars', 'SUPABASE_SECRET=abc\n')?.id, 'env-file-versionado')
+  assert.equal(envFileProblem('apps/web/.dev.vars.staging', 'ZAPI_TOKEN=abc\n')?.id, 'env-file-versionado')
+  assert.equal(envFileProblem('.dev.vars.example', 'SUPABASE_SECRET=\n'), null, '.example é documentação')
+  assert.equal(envFileProblem('.dev.vars', 'VITE_APP_NAME=Margin\n'), null, 'só variável pública')
+  assert.equal(envFileProblem('docs/dev.vars.md', 'X=1'), null, 'não é arquivo .dev.vars')
+
+  const dir = repo(t, { '.dev.vars': 'ZAPI_TOKEN=4f2a9c\n' })
+  git(dir, 'add', '-A')
+  const r = run('git commit -m x', dir)
+  assert.equal(r.code, 2)
+  assert.match(r.stderr, /\.dev\.vars:1 .*\[env-file-versionado\]/)
+
+  git(dir, 'commit', '-q', '-m', 'feat: worker')
+  git(dir, 'rm', '-q', '--cached', '.dev.vars')
+  write(dir, { '.gitignore': '.dev.vars*\n' })
+  git(dir, 'add', '.gitignore')
+  git(dir, 'commit', '-q', '-m', 'chore: remove .dev.vars')
+  const h = cli(['--history'], dir)
+  assert.equal(h.code, 1, h.out)
+  assert.match(h.out, /\.dev\.vars versionado — .*\[env-file-versionado\]/)
 })
 
 // ─── git push: commits que ainda não saíram, inclusive feitos fora do Claude ──

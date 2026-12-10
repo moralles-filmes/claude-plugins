@@ -14,7 +14,7 @@
 
 ## 2. Stack, runtime e fontes de verdade
 
-- {{Next.js x.y (App Router) | Vite x.y + React}}, TypeScript, Supabase (Postgres, Auth, Storage), Vercel
+- {{Next.js x.y (App Router) | Vite x.y + React}}, TypeScript, Supabase (Postgres, Auth, Storage), {{Vercel | Cloudflare}}
 - Runtime de servidor: {{Next (route handlers/server actions) | Vite SPA + Edge Functions/RPC}} — ARCHITECTURE §2
 - Package manager: {{pnpm | npm}} — lockfile `{{arquivo}}` é canônico.
 - Supabase: projeto dev `{{ref}}`, produção `{{ref}}` (só referências, nunca chaves).
@@ -26,7 +26,7 @@
 - Execução: interface → caso de uso → porta → adapter. Domínio e casos de uso não importam SDKs, `supabase-js` ou framework.
 - A tela chama só o adapter do módulo ({{src/features/<modulo>/api.ts | adapters/}}): nunca importa o cliente Supabase nem chama `.from()`/`.rpc()` direto (GCP_MIGRATION §6).
 - Mutações críticas passam por caso de uso no servidor ({{route handler/server action | Edge Function}} ou RPC). O banco bloqueia o caminho direto (SECURITY §5).
-- Trabalho assíncrono durável roda em: {{ex.: outbox + pg_cron acionando Edge Function | Supabase Queues | Vercel Cron}}. `after()`/`waitUntil` só para trabalho descartável.
+- Trabalho assíncrono durável roda em: {{ex.: outbox + pg_cron acionando Edge Function | Supabase Queues | Vercel Cron | Cloudflare Cron Triggers ou Queues}}. `after()`/`waitUntil` só para trabalho descartável.
 - Estado compartilhado (rate limit, locks, circuit breaker) fica no Postgres, salvo decisão registrada em ADR.
 
 ## 4. Modelo de acesso

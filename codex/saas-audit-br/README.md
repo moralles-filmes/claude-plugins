@@ -86,7 +86,8 @@ Quando aplicável:
 - `tenant-model`
 - `agent-result-contract`
 - `secret-hunter`
-- `identity-access-auditor`
+- `identity-access-auditor` — papéis, convites, super admin e objeto de outro usuário por troca de ID (IDOR)
+- `app-security-auditor` — XSS, injection, códigos de verificação (OTP, recuperação) e valor que só o servidor define (preço, total, status)
 - `integration-reliability-auditor`
 - `rls-auditor` — dono de policies e grants: lê o conjunto de migrations uma vez
 - `tenant-isolation-auditor` — caminhos de código (frontend, Edge Functions, server code); não re-revisa policies SQL
@@ -117,9 +118,9 @@ Com `docs/standards/` mas sem o script, o audit registra P3 e sugere `padrao-saa
 | Agent | Papel |
 |---|---|
 | `audit-architecture-mapper` | stack, fluxos, trust boundaries, tenancy e comandos |
-| `business-process-auditor` | pagamentos, estados, concorrência, idempotência, resiliência e custo |
+| `business-process-auditor` | pagamentos, pedido/preço/cupom, estados, concorrência, idempotência, resiliência e custo |
 | `ai-automation-auditor` | IA, MCP, tools, prompt injection, privilégios e exfiltração |
-| `data-resilience-auditor` | storage, exclusão, backup/restore, migrations, logs e privacidade técnica |
+| `data-resilience-auditor` | storage e upload, exclusão, backup/restore, migrations, logs e privacidade técnica |
 | `security-regression-verifier` | prova pós-fix e regressão |
 
 ## Contexto e compactação
@@ -176,4 +177,4 @@ O plugin deduplica findings por causa raiz e não transforma hipótese sem evid�
 
 ## Versão
 
-1.5.0 — histórico em [CHANGELOG.md](CHANGELOG.md).
+1.6.0 — histórico em [CHANGELOG.md](CHANGELOG.md).

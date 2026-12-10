@@ -53,15 +53,16 @@ trufflehog git file://. --results=verified,unknown  # sem --only-verified: chave
 
 Reescrever o histórico (`git filter-repo`) é o **último** passo do runbook, só com decisão do usuário: não desfaz o vazamento.
 
-### Camada 3 — `.env*` no repo
+### Camada 3 — `.env*` e `.dev.vars*` no repo
 ```
 Glob: **/.env*
+Glob: **/.dev.vars*      # segredos locais do Wrangler (Cloudflare): mesmo formato, mesma regra
 ```
-Para cada `.env*` versionado (`git ls-files '*.env*' '**/.env*'`) que não seja `.env.example`/`.sample`/`.template`, aplique o critério de `.env` público (seção "Quando um `.env` versionado é aceitável" do `patterns.md`; o hook e o CLI aplicam a mesma regra de `scripts/security/env-public.mjs`):
+Para cada `.env*`/`.dev.vars*` versionado (`git ls-files '*.env*' '**/.env*' '*.dev.vars*' '**/.dev.vars*'`) que não seja `.env.example`/`.sample`/`.template`, aplique o critério de `.env` público (seção "Quando um `.env` versionado é aceitável" do `patterns.md`; o hook e o CLI aplicam a mesma regra de `scripts/security/env-public.mjs`):
 - **Só variáveis públicas** (`NEXT_PUBLIC_`/`VITE_`/… sem nome nem valor de segredo): 🔵 aceitável. Registre no relatório que foi conferido.
 - **Qualquer outro valor**: 🚨 BLOQUEANTE. O que já foi commitado está no histórico: siga o runbook (provedor primeiro), depois `git rm --cached`.
 
-Verifique também o `.gitignore`: `.env`, `.env.local`, `.env.*.local` (ou `.env*` com `!.env.example`).
+Verifique também o `.gitignore`: `.env`, `.env.local`, `.env.*.local` (ou `.env*` com `!.env.example`) e, em projeto Cloudflare, `.dev.vars*` (com `!.dev.vars.example`) e `.wrangler/`.
 
 ### Camada 4 — Configs públicos com keys
 Procure em:
@@ -69,7 +70,8 @@ Procure em:
 - `vite.config.{ts,js}`
 - `next.config.{js,mjs,ts}`
 - `astro.config.{ts,mjs}`
-- `wrangler.toml` (Cloudflare)
+- `wrangler.toml`, `wrangler.jsonc`, `wrangler.json` (Cloudflare): o bloco `vars` é texto puro, versionado e visível no painel. Segredo em `vars` é 🚨; o lugar é `wrangler secret put <NOME>`
+- `.github/workflows/*.yml` (valor fixo em `env:` em vez de `${{ secrets.X }}`)
 - `package.json` scripts (chaves às vezes ficam aqui)
 
 ### Camada 5 — Variáveis públicas com prefixo perigoso
@@ -95,6 +97,8 @@ Grep("sk_live_", glob="dist/**/*.js")  # Stripe live secret
 Grep("sb_secret_", glob="dist/**/*.js")  # secret key nova do Supabase
 ```
 Bundle vazando secret = 🚨 — está em produção. Rotacione + investigue como chegou ali.
+
+Source map no ar expõe o código-fonte (e qualquer constante dele): confira se há `*.map` em `dist/` indo para o deploy e se o deploy guard da hospedagem (`vercel-deploy-guard` ou `cloudflare-deploy-guard`) tira esses arquivos.
 
 ## Saída esperada
 
@@ -148,6 +152,7 @@ Histórico: <N commits, todas as refs | INCONCLUSIVO: clone raso>
 ## Princípios
 
 - **Detecção não é remediação.** Toda chave 🚨 detectada precisa ser **rotacionada**, mesmo após remover do código. Quem viu o repo (ou histórico) viu a chave.
+- **Relatório não repete o segredo.** Mostre o tipo, o prefixo que identifica o provedor (`sk_live_`, `sb_secret_`, `eyJ`) e, no máximo, os 4 últimos caracteres. Nunca os primeiros N caracteres do corpo da chave: relatório vai para chat, PR e log.
 - **Falso-positivo é OK.** Pedir ao usuário confirmar é melhor do que ignorar match. Mas confiança decresce: matches em `dist/` são quase sempre verdade; em `*.test.ts` podem ser dummy.
 - **Convenção `secret-scan: ignore`.** Comentário na própria linha suprime o falso-positivo (o hook e o CLI respeitam). No histórico, use `.secret-scan-allow.json` com `reason`. Deixe a contagem de suprimidos no relatório.
 

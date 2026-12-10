@@ -1,6 +1,6 @@
 # saas-shield-br
 
-> Plugin Claude Code para devs brasileiros que constroem SaaS multi-tenant em Supabase + Vercel. **Convention-driven**: não assume `company_id` — lê o `tenancy-profile` do projeto e funciona em **Next.js App Router, Vite ou monorepo**, com 5 arquétipos de tenant. Foco em **segurança** (RLS, isolamento de tenant, identidade/acesso, integrações, secrets), **custo** e **padrões PT-BR**.
+> Plugin Claude Code para devs brasileiros que constroem SaaS multi-tenant em Supabase com frontend na Vercel ou na Cloudflare. **Convention-driven**: não assume `company_id` — lê o `tenancy-profile` do projeto e funciona em **Next.js App Router, Vite ou monorepo**, com 5 arquétipos de tenant. Foco em **segurança** (RLS, isolamento de tenant, identidade/acesso, segurança da aplicação, integrações, secrets), **custo** e **padrões PT-BR**.
 
 ## O modelo convention-driven (v2)
 
@@ -20,7 +20,7 @@ A skill **`tenant-model`** é a fonte única da verdade (spec do profile + detec
 
 ## O que está dentro
 
-### 11 Skills
+### 12 Skills
 
 | Skill | Categoria | O que faz |
 |---|---|---|
@@ -32,13 +32,14 @@ A skill **`tenant-model`** é a fonte única da verdade (spec do profile + detec
 | `dependency-audit` | Segurança | **Executa** o audit de dependências: lockfiles duplicados, npm/pnpm/bun audit com triagem prod × dev, watchlist dos incidentes de out/2026 (Next, React RSC, sharp, postcss, zod, xlsx…), Node em fim de vida, `overrides`, CDN oficial e major como decisão do usuário |
 | `supabase-migrator` | Backend | **Gerador único de migration** dos plugins — arquétipo E por padrão (helpers `private.*`, `search_path = ''`, FORCE RLS, grants explícitos, FK composta, transição por RPC); A–D como notas para legado |
 | `edge-function-guard` | Backend | Revisa Edge Functions e traz o **template canônico** — usuário validado no Auth, empresa ativa por `x-company-id` confirmada pela membership, `can()` sobre `my_permissions`, erro sem vazamento, `Deno.env` só no entrypoint |
-| `cost-optimizer` | Custo | Reduz a conta Supabase/Vercel — egress, invocações, Realtime, storage, bandwidth, build. Lentidão/performance fica com o plugin `turbo` |
+| `cost-optimizer` | Custo | Reduz a conta Supabase/Vercel/Cloudflare — egress, invocações, Realtime, storage, bandwidth, build. Lentidão/performance fica com o plugin `turbo` |
 | `schema-diff` | DevOps | Drift entre migrations locais ↔ remoto |
-| `vercel-deploy-guard` | DevOps | Pré-deploy — env vars, headers (CSP/HSTS), source maps, bundle limit. Fonte única do `vercel.json` (Vite e Next); o `devops-ci` do saas-builder-br referencia esta skill |
+| `vercel-deploy-guard` | DevOps | Pré-deploy na Vercel — env vars, headers (CSP sem `unsafe-inline` em scripts, HSTS), source maps, bundle limit. Fonte única do `vercel.json` (Vite e Next); o `devops-ci` do saas-builder-br referencia esta skill |
+| `cloudflare-deploy-guard` | DevOps | Pré-deploy na Cloudflare (Workers e Pages) — segredos (`wrangler secret` × `vars` × `.dev.vars`), `_headers`, source maps fora dos assets, URLs `workers.dev`/preview, cache, SSL/WAF da zona, token de deploy. Fonte única do `wrangler.jsonc` e do `_headers` |
 
 > `pt-br-translator` (revisão de strings PT-BR) e `token-budget-analyst` (custo de tokens) mudaram para o plugin **`pt-br-utils`** na v2.2.0.
 
-### 6 Subagents auditores
+### 7 Subagents auditores
 
 Todos read-only (`Read, Grep, Glob`), com `maxTurns`/`effort`, pré-carregando as skills de conhecimento via `skills:` e reportando no `agent-result-contract`. Análise **estática** — comandos de execução são emitidos como próxima ação, nunca reportados como executados.
 
@@ -46,7 +47,8 @@ Todos read-only (`Read, Grep, Glob`), com `maxTurns`/`effort`, pré-carregando a
 |---|---|
 | `rls-auditor` | Auditoria isolada e profunda de RLS num PR ou migration |
 | `tenant-isolation-auditor` | Caça vazamentos cross-tenant no repo (funde o antigo tenant-leak-hunter + execução do multi-tenant-auditor) |
-| `identity-access-auditor` | Memberships, RBAC, convites, troca de tenant, super admin, anti-lockout, escalonamento de privilégio |
+| `identity-access-auditor` | Memberships, RBAC, convites, troca de tenant, super admin, anti-lockout, escalonamento de privilégio e objeto de outro usuário por troca de ID (IDOR) |
+| `app-security-auditor` | O que entra do cliente e o que sai para a tela: XSS, injection (SQL concatenado, SQL dinâmico, filtro PostgREST interpolado, SSRF), códigos de verificação (OTP, recuperação de senha) e valores que só o servidor define (preço, total, desconto, status) |
 | `integration-reliability-auditor` | Webhooks (assinatura), filas (claim/retry), idempotência, dedup, APIs externas |
 | `secret-hunter` | Varredura estática de secrets (código + `.env` + bundle); o histórico é executado pelo `/secret-scan` na sessão principal |
 | `migration-validator` | Valida migration antes de aplicar (RLS + tenant + idempotência + reversibilidade + compatibilidade) |
@@ -57,7 +59,7 @@ Todos read-only (`Read, Grep, Glob`), com `maxTurns`/`effort`, pré-carregando a
 - `/check-rls [arquivo]` — revisa RLS (parametrizado) num arquivo ou nas migrations recentes
 - `/secret-scan` — scan de secrets: executa o histórico git (`scripts/security/secret-scan.mjs --history`) + estático pelo `secret-hunter`
 - `/deps-audit` — audit de dependências e runtime (`scripts/security/deps-audit.mjs`), com plano de migração para major
-- `/pre-deploy` — checklist: dependências/Node → secrets (com histórico) → isolamento → identidade → integrações → schema → RLS → Vercel → edge functions
+- `/pre-deploy` — checklist: dependências/Node → secrets (com histórico) → isolamento → identidade → segurança da aplicação → integrações → schema → RLS → hospedagem (Vercel ou Cloudflare, detectada) → edge functions → negócio/IA/dados (com o saas-audit-br) → prontidão de release (CI, staging, rollback)
 - `/new-migration [descrição]` — conduz a skill `supabase-migrator`; próximos passos sempre locais (`supabase db reset`, `supabase test db`). `db push` no remoto só depois do merge, com autorização explícita
 
 ### Hooks
@@ -66,7 +68,7 @@ Todos com `command: "node"` + `args` (sem shell; path com espaço funciona) e `t
 
 - **PreToolUse** em `Write|Edit` de `migrations/*.sql` e `supabase/schemas/*.sql` — avalia o arquivo **como vai ficar** (no Edit, aplica `old_string → new_string` sobre o arquivo atual) e bloqueia o que a mudança introduz: tabela em `public` sem RLS, RLS sem FORCE, `disable row level security`, `using (true)`/`with check (true)` e tautologias (`1=1`, `not false`), `security definer` sem `search_path` (em qualquer ordem de cláusula). Avisos (search_path ≠ `''`, tabela sem policy ou sem revoke de `anon`, `grant` direto a `anon`, SQL dinâmico com `execute`) vão para o contexto do Claude.
 - **PreToolUse** em `Bash|PowerShell` com `git` (filtro `if`) — em `git commit`, inclusive em comando composto (`git add -A && git commit`, `git -C dir commit`, `cd x; git commit`, `bash -c`), varre o índice, o que um `git add` anterior no mesmo comando vai adicionar e o working tree em `commit -a`. Lista de padrões: `scripts/security/secret-patterns.mjs` (fonte única; documentada no `patterns.md` do `secret-scanner`): Supabase, Stripe, AWS, OpenAI, Anthropic, DeepSeek, Google/Gemini, Meta/WhatsApp, URL de banco com senha, npm, GitHub, Slack, chave PEM. JWT só bloqueia com `role: service_role`; `sb_secret_` bloqueia, `sb_publishable_` passa.
-- **PreToolUse** no `git push` (mesmo hook) — varre os commits de `HEAD` que ainda não estão em nenhum remoto: pega merge, cherry-pick e commit feito fora do Claude. `.env*` que não seja só público bloqueia pelo nome.
+- **PreToolUse** no `git push` (mesmo hook) — varre os commits de `HEAD` que ainda não estão em nenhum remoto: pega merge, cherry-pick e commit feito fora do Claude. `.env*` e `.dev.vars*` (segredos locais do Wrangler) que não sejam só públicos bloqueiam pelo nome.
 - **PreToolUse** nas ferramentas MCP do GitHub que gravam arquivo (`create_or_update_file`, `push_files`) — a mesma varredura, porque esse caminho não passa por `git commit`.
 - **PostToolUse** em `Write|Edit` de `supabase/migrations/*.sql` e `supabase/schemas/*.sql` — sugere `/check-rls` e lembra que aplicar é local.
 
@@ -130,7 +132,7 @@ claude plugin install saas-shield-br
 
 ## Versionamento
 
-Versão atual: **2.5.0** — ver [CHANGELOG.md](./CHANGELOG.md). A v2 é convention-driven e **breaking** vs. a v1 (agente `tenant-leak-hunter` fundido em `tenant-isolation-auditor`, contrato de saída novo, não assume mais `company_id`).
+Versão atual: **2.6.0** — ver [CHANGELOG.md](./CHANGELOG.md). A v2 é convention-driven e **breaking** vs. a v1 (agente `tenant-leak-hunter` fundido em `tenant-isolation-auditor`, contrato de saída novo, não assume mais `company_id`).
 
 ## Licença
 

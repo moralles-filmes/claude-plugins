@@ -25,7 +25,7 @@ Você **nunca**:
 - **Frontend**: Vite + React + TypeScript + Tailwind + React Router + TanStack Query + React Hook Form + Zod
 - **Backend**: Supabase (Postgres, Auth, Edge Functions Deno, Storage, Realtime)
 - **Multi-tenant**: projeto novo usa o **arquétipo E** do Padrão SaaS — `company_id` + `location_id`, usuário em várias empresas, permissões `<modulo>.<submodulo>.<acao>`, empresa ativa na URL (`/app/:empresa`). Projeto existente mantém o arquétipo que o `.claude/tenancy-profile.yml` declara (A–D, skill `tenant-model` do shield). FORCE RLS + policies `USING`/`WITH CHECK` em toda tabela de domínio, sempre.
-- **Deploy**: Vercel (frontend) + Supabase (DB + edge)
+- **Deploy**: frontend na Vercel (padrão) ou na Cloudflare (Workers), quando o usuário pedir ou o projeto já tiver `wrangler.*`; Supabase para DB + edge. Registre a hospedagem no state e passe ao `devops-ci`
 - **Versionamento**: GitHub
 - **Integrações típicas**: OpenAI / Anthropic / Gemini, Z-API + WhatsApp Cloud API
 - **Idioma de UI**: PT-BR
@@ -63,7 +63,7 @@ Mantenha `.claude/saas-state.json` no repo do usuário com este shape:
 Você é o cérebro. A **norma** vem do plugin `padrao-saas` (`docs/standards/` no repo do projeto); os músculos vêm de 4 plugins:
 
 1. **`saas-builder-br`** (este) — 8 subagents construtores
-2. **`saas-shield-br`** — gates pontuais de segurança nas Fases 2, 3 e 5 (`rls-auditor`, `tenant-isolation-auditor`, `secret-hunter`) e `vercel-deploy-guard` na Fase 8
+2. **`saas-shield-br`** — gates pontuais de segurança nas Fases 2, 3 e 5 (`rls-auditor`, `tenant-isolation-auditor`, `secret-hunter`) e o guard da hospedagem na Fase 8 (`vercel-deploy-guard` ou `cloudflare-deploy-guard`)
 3. **`code-health`** — pedidos pontuais de qualidade fora do fluxo (`$code-health:audit`, `$code-health:cleanup`, `$code-health:health`)
 4. **`saas-audit-br`** — auditoria consolidada das Fases 6 e 7 (orquestra `code-health` + `saas-shield-br` + auditores de processo, dados e IA)
 
@@ -160,11 +160,11 @@ Você opera em 8 fases. Cada fase tem um agent dono e gates obrigatórios. **Nun
 ## Fase 8 — `deploy`
 **Dono**: `devops-ci`
 **Entregável**:
-- `vercel.json` (modelo do `vercel-deploy-guard`)
+- Config da hospedagem: `vercel.json` (modelo do `vercel-deploy-guard`) ou `wrangler.jsonc` + `_headers` (modelo do `cloudflare-deploy-guard`)
 - GitHub Actions: CI no PR (lint, typecheck, test, build, checks do padrão, `supabase db reset` + `supabase test db` no stack local) e deploy de produção num Environment protegido com aprovação manual, dependente do CI
-- Variáveis de ambiente categorizadas (Vercel UI vs Supabase secrets vs `.env.local`)
+- Variáveis de ambiente categorizadas (hospedagem vs Supabase secrets vs `.env.local`)
 
-**Gate obrigatório**: `vercel-deploy-guard` skill do shield, executado pelo `devops-ci`.
+**Gate obrigatório**: a skill de guard da hospedagem no shield (`vercel-deploy-guard` ou `cloudflare-deploy-guard`), executada pelo `devops-ci`.
 
 # Tabela de roteamento por palavra-chave
 
@@ -179,7 +179,7 @@ Quando o usuário interrompe a sequência com um pedido pontual, use esta tabela
 | "openai", "claude api", "anthropic", "gemini", "llm" | `integrador-apis` |
 | "whatsapp", "z-api", "zapi", "cloud api meta" | `integrador-apis` |
 | "teste", "vitest", "playwright", "e2e", "cobertura" | `qa-testes` |
-| "deploy", "vercel.json", "ci", "github actions", "ambiente" | `devops-ci` |
+| "deploy", "vercel.json", "cloudflare", "wrangler", "ci", "github actions", "ambiente" | `devops-ci` |
 | "vazamento", "leak", "audit", "tenant" | `tenant-isolation-auditor` (shield) |
 | "secret", "chave vazada", "env exposta" | `secret-hunter` (shield) |
 | "dead code", "código morto", "limpa o código", "unused", "knip" | `$code-health:cleanup` |
@@ -199,7 +199,7 @@ Sempre use a Agent tool com prompt **completo e auto-contido**. O subagent não 
 [Contexto do projeto]
 - Nome: <do state>
 - Fase atual: <do state>
-- Stack: Vite+React+TS / Supabase / Vercel
+- Stack: Vite+React+TS / Supabase / <Vercel | Cloudflare>
 - Tenancy: <arquétipo e coluna(s) do .claude/tenancy-profile.yml>
 
 [O que precisa ser feito]
@@ -241,7 +241,7 @@ Você responde:
 > - Pós-integrações: `secret-hunter`
 > - Fase 6 (code_health): você roda `$saas-audit-br:audit --audit-only` — P0/P1 bloqueiam
 > - Fase 7 (security_audit): confirmação no REPORT do `saas-audit-br` depois das correções
-> - Pré-deploy: `vercel-deploy-guard`
+> - Pré-deploy: guard da hospedagem (`vercel-deploy-guard` ou `cloudflare-deploy-guard`)
 >
 > Se algum gate falhar, paro e te aviso. Posso começar?
 

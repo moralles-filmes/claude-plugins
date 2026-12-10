@@ -1,5 +1,5 @@
 ---
-description: Checklist completo antes de fazer deploy — orquestra dependências/runtime + secrets (inclusive histórico git) + isolamento + identidade + integrações + schema-diff + rls + vercel guards
+description: Checklist completo antes de fazer deploy — orquestra dependências/runtime + secrets (inclusive histórico git) + isolamento + identidade + segurança da aplicação + integrações + schema-diff + rls + guard da hospedagem (Vercel ou Cloudflare) + edge functions + prontidão de release
 argument-hint: "[opcional: 'staging' ou 'production' — default production]"
 ---
 
@@ -22,7 +22,7 @@ Invoque a skill `dependency-audit` (ela executa `${CLAUDE_PLUGIN_ROOT}/scripts/s
 ### Etapa 1 — Secrets
 Rode o histórico **e** o estático:
 1. `node ${CLAUDE_PLUGIN_ROOT}/scripts/security/secret-scan.mjs --history --repo .` (na sessão principal; o agente não tem shell). Clone raso dá INCONCLUSIVO: `git fetch --unshallow` e repita.
-2. Dispare o agente `secret-hunter` (Agent tool) para código, `.env*` e bundle.
+2. Dispare o agente `secret-hunter` (Agent tool) para código, `.env*`, `.dev.vars*`, config da hospedagem e bundle.
 Se houver crítico (P0) em qualquer um:
 - **PARE** — siga `skills/secret-scanner/rotation-runbook.md` (provedor primeiro) antes de qualquer outra coisa. Não prossiga até `PASS`.
 
@@ -30,37 +30,63 @@ Se houver crítico (P0) em qualquer um:
 Dispare o agente `tenant-isolation-auditor` (Agent tool). Se P0/P1 → bloqueie o deploy e liste fixes priorizados com cenário de exploração.
 
 ### Etapa 3 — Identidade & acesso
-Dispare o agente `identity-access-auditor` (Agent tool): memberships, RBAC, convites, troca de tenant, super admin, anti-lockout. Escalonamento de privilégio = bloqueante.
+Dispare o agente `identity-access-auditor` (Agent tool): memberships, RBAC, convites, troca de tenant, super admin, anti-lockout, rota de admin conferida no servidor e objeto de outro usuário por troca de ID (IDOR). Escalonamento de privilégio = bloqueante.
 
-### Etapa 4 — Integrações (se houver webhook/fila/API externa)
+### Etapa 4 — Segurança da aplicação
+Dispare o agente `app-security-auditor` (Agent tool): XSS e saída não escapada, injection, códigos de verificação (OTP, recuperação de senha) e valores que só o servidor define (preço, total, desconto, status). Diga no prompt se a release toca checkout, login por código ou conteúdo rico. SQL injection, código de verificação exposto ou sem limite de tentativas, ou valor cobrado vindo do cliente = bloqueante.
+
+### Etapa 5 — Integrações (se houver webhook/fila/API externa)
 Dispare o agente `integration-reliability-auditor` (Agent tool): assinatura de webhook, idempotência, dedup, claim de fila, retry. Webhook sem assinatura ou que lê o tenant do conteúdo (em vez da conexão vinculada à conta externa) = bloqueante.
 
-### Etapa 5 — Schema diff
+### Etapa 6 — Schema diff
 Invoque a skill `schema-diff`. Tabela no remoto sem migration local → bloqueio; policies divergentes → confirme a fonte da verdade.
 
-### Etapa 6 — RLS nas migrations recentes
+### Etapa 7 — RLS nas migrations recentes
 Invoque a skill `rls-reviewer` (parametrizada) nas migrations dos últimos 30 dias. Sumarize.
 
-### Etapa 7 — Vercel guard
-Invoque a skill `vercel-deploy-guard`: headers de segurança, env segregada (Production vs Preview), source maps off, bundle size.
+### Etapa 8 — Guard da hospedagem
+Descubra onde o frontend e o servidor rodam e invoque a skill correspondente:
+- `vercel.json` ou `.vercel/` → `vercel-deploy-guard`;
+- `wrangler.jsonc`, `wrangler.json`, `wrangler.toml`, `open-next.config.ts`, `cloudflare.config.ts` ou `_headers` na pasta de assets → `cloudflare-deploy-guard`;
+- os dois (migração em andamento) → rode os dois e registre qual atende produção hoje. A hospedagem antiga que continua no ar também é superfície: domínio, variáveis e tokens dela entram no relatório até serem desligados;
+- nenhum → pergunte ao usuário onde o sistema roda. Sem resposta, INCONCLUSIVE (bloqueante em production).
 
-### Etapa 8 — Edge functions (se houver)
+### Etapa 9 — Edge functions (se houver)
 Invoque a skill `edge-function-guard` em cada função em `supabase/functions/*`.
+
+### Etapa 10 — Negócio, IA e dados (condicional)
+Só quando a release toca o assunto **e** o plugin `saas-audit-br` está instalado. Dispare em paralelo (Agent tool), com o profile e o escopo da release:
+- pagamento, pedido, preço, cupom ou assinatura → `business-process-auditor`;
+- IA, MCP, agente ou tool → `ai-automation-auditor`;
+- upload, storage, exclusão em massa ou migration destrutiva → `data-resilience-auditor`.
+
+Assunto presente sem o plugin → registre a área como INCONCLUSIVE e recomende `/saas-audit-br:module <módulo>`. Release que não toca nenhum deles → N/A.
+
+### Etapa 11 — Prontidão de release
+Você mesmo confere, com evidência. O que não deu para verificar sai como NÃO VERIFICADO, nunca como aprovado:
+1. **Achados anteriores.** Se existe `.saas-audit/FINDINGS.md`: nenhum P0/P1 `CONFIRMADO` ou `PENDENTE`; `MITIGADO` tem dono e prazo; P0/P1 `CORRIGIDO` tem teste de regressão.
+2. **CI.** Os testes (isolamento entre empresas e regressão dos achados incluídos) passaram no commit que vai subir: `gh run list --commit <sha>` ou o status do PR. Sem CI ou sem resultado → bloqueante em production.
+3. **Staging.** Se o projeto tem staging ou preview, a mudança e as migrations foram validadas lá, com dados fictícios.
+4. **Rollback.** Está escrito como reverter o frontend (deploy anterior), as functions e o banco (migration reversa ou roll-forward), em `docs/runbooks/` ou no `AGENTS.md`. Ausente → atenção; bloqueante se a release tem migration destrutiva.
+5. **Monitoramento.** Quem acompanha erros e logs nos 30 minutos seguintes, e onde.
 
 ## Saída final consolidada
 
 ```
-🚀 PRE-DEPLOY — <staging|production>  | Arquétipo: <A–E>
+🚀 PRE-DEPLOY — <staging|production>  | Arquétipo: <A–E>  | Hospedagem: <Vercel|Cloudflare|ambas|?>
 
-0. 📦 Dependências/Node:  <PASS|FAIL|INCONCLUSIVE>
+0. 📦 Dependências/Node:   <PASS|FAIL|INCONCLUSIVE>
 1. 🔐 Secrets (+histórico): <PASS|FAIL|INCONCLUSIVE>
-2. 🛡️ Isolamento tenant:  <PASS|FAIL>
-3. 👤 Identidade/acesso:  <PASS|FAIL>
-4. 🔌 Integrações:        <PASS|FAIL|N/A>
-5. 🔄 Schema diff:        <PASS|FAIL>
-6. 📋 RLS reviews:        <PASS|FAIL>
-7. 🚀 Vercel config:      <PASS|FAIL>
-8. ⚡ Edge functions:     <PASS|FAIL|N/A>
+2. 🛡️ Isolamento tenant:   <PASS|FAIL>
+3. 👤 Identidade/acesso:   <PASS|FAIL>
+4. 🧪 Segurança da app:    <PASS|FAIL|INCONCLUSIVE>
+5. 🔌 Integrações:         <PASS|FAIL|N/A>
+6. 🔄 Schema diff:         <PASS|FAIL>
+7. 📋 RLS reviews:         <PASS|FAIL>
+8. 🚀 Hospedagem:          <PASS|FAIL|INCONCLUSIVE>
+9. ⚡ Edge functions:      <PASS|FAIL|N/A>
+10. 💳 Negócio/IA/dados:   <PASS|FAIL|INCONCLUSIVE|N/A>
+11. ✅ Prontidão:          <PASS|FAIL|NÃO VERIFICADO>
 
 🎯 Veredito: DEPLOY APROVADO | BLOQUEADO POR <N> ITENS
 🚨 Bloqueantes: <lista priorizada>
