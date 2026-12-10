@@ -51,6 +51,10 @@ Descubra onde o frontend e o servidor rodam e invoque a skill correspondente:
 - os dois (migração em andamento) → rode os dois e registre qual atende produção hoje. A hospedagem antiga que continua no ar também é superfície: domínio, variáveis e tokens dela entram no relatório até serem desligados;
 - nenhum → pergunte ao usuário onde o sistema roda. Sem resposta, INCONCLUSIVE (bloqueante em production).
 
+Depois do guard, meça o que dá para medir (na sessão principal; precisam de shell e rede):
+- **Ambiente publicado** (qualquer hospedagem): `node ${CLAUDE_PLUGIN_ROOT}/scripts/security/deploy-smoke.mjs --url <staging ou produção>`, com `--protected` nas rotas de servidor que exigem sessão, `--dynamic` numa rota respondida por código e `--alt-url` no endereço padrão da plataforma (`*.workers.dev`, `*.vercel.app`). Exit 1 é bloqueante. Sem ambiente publicado ainda → registre como NÃO VERIFICADO e rode depois do deploy de staging.
+- **Conta Cloudflare**: `node ${CLAUDE_PLUGIN_ROOT}/scripts/security/cloudflare-audit.mjs --zone <zona> --config wrangler.jsonc`, com `CLOUDFLARE_AUDIT_TOKEN` (só leitura) já exportado pelo usuário. Sem o token → os itens de zona, Access e token ficam NÃO VERIFICADOS; não peça o token no chat.
+
 ### Etapa 9 — Edge functions (se houver)
 Invoque a skill `edge-function-guard` em cada função em `supabase/functions/*`.
 

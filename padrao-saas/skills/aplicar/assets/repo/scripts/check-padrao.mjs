@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/check-padrao.mjs — Padrão SaaS v3.2
+ * scripts/check-padrao.mjs — Padrão SaaS v3.3
  *
  * Verifica, no projeto:
  *   1. CLAUDE.md importa @AGENTS.md (fonte única para Claude Code e Codex);

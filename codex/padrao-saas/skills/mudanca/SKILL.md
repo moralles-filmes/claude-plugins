@@ -3,7 +3,7 @@ name: mudanca
 description: "Conduz uma mudança num SaaS que segue o Padrão SaaS em fases curtas — plano em .tasks/<slug>/PLAN.md aprovado pelo usuário, cada fase executada com contexto limpo (subagente, ai-router-br ou sessão nova), verificação e STATE.md atualizados ao fim de cada fase, e retomada pelo estado em disco em vez do histórico do chat. Use quando o usuário pedir alteração, feature, ajuste de regra ou correção que toca mais de uma camada (banco, servidor, tela, integração) ou mais de 5 arquivos, quando pedir para \"fazer em fases\", \"dividir em etapas\", \"não estourar o contexto\", ou para retomar ou continuar uma mudança em andamento. Não use para ajuste local pequeno (faça direto), módulo ou submódulo novo ($padrao-saas:novo-modulo), auditoria (saas-audit-br) nem lentidão (turbo)."
 ---
 
-# Mudança em fases — Padrão SaaS v3.2
+# Mudança em fases — Padrão SaaS v3.3
 
 Cada fase começa com contexto limpo e termina com uma entrega verificada e registrada em disco. A conversa principal planeja, aprova, verifica e integra; a execução pesada fica fora dela. Chat longo dilui a atenção do modelo e a compactação perde detalhe; o `STATE.md` é o que permite trocar de contexto sem perder nada.
 

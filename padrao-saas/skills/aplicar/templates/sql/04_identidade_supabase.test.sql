@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Padrão SaaS v3.2 — Testes do adapter de identidade Supabase (pgTAP)
+-- Padrão SaaS v3.3 — Testes do adapter de identidade Supabase (pgTAP)
 -- Rodar no Supabase local junto com 03_modelo_de_acesso.test.sql (`supabase test db`).
 -- Pressupõe 00_identidade_supabase.sql e 01_modelo_de_acesso.sql aplicados.
 -- Não se aplica ao adapter Postgres puro (lá não existe auth.users).

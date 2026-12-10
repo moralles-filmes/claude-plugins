@@ -1,6 +1,6 @@
 # Módulos: criação, evolução e remoção
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia ao criar módulo ou submódulo, ao mudar o contrato de um módulo existente ou ao desligar um. A skill `padrao-saas:novo-modulo` executa este procedimento.
 > Complementa: ARCHITECTURE.md (estrutura interna), ACCESS_CONTROL.md (permissões), DATABASE.md (migrations).
 

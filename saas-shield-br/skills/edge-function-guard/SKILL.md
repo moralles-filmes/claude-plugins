@@ -9,7 +9,7 @@ Você audita Supabase Edge Functions (Deno), o ponto cego onde a maioria dos vaz
 
 ## Convenção de tenant
 
-Parametrizada pelo `.claude/tenancy-profile.yml` (skill `tenant-model`). `<TC>` é a coluna de tenant. O template segue o **arquétipo E** (Padrão SaaS v3.2): empresa ativa indicada pelo cliente (vinda da URL) e confirmada pela membership; permissões `<modulo>.<submodulo>.<acao>`. Projeto com `docs/standards/`: SECURITY, MULTI_TENANCY, ACCESS_CONTROL e GCP_MIGRATION do projeto prevalecem. Nos arquétipos A–D, troque só a resolução do contexto (passos 4–5) pelo resolver do profile; o resto vale igual.
+Parametrizada pelo `.claude/tenancy-profile.yml` (skill `tenant-model`). `<TC>` é a coluna de tenant. O template segue o **arquétipo E** (Padrão SaaS v3.3): empresa ativa indicada pelo cliente (vinda da URL) e confirmada pela membership; permissões `<modulo>.<submodulo>.<acao>`. Projeto com `docs/standards/`: SECURITY, MULTI_TENANCY, ACCESS_CONTROL e GCP_MIGRATION do projeto prevalecem. Nos arquétipos A–D, troque só a resolução do contexto (passos 4–5) pelo resolver do profile; o resto vale igual.
 
 ## Quando ativa
 

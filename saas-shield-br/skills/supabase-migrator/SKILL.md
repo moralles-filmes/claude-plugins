@@ -1,6 +1,6 @@
 ---
 name: supabase-migrator
-description: Gerador único de migrations Supabase/Postgres dos plugins do marketplace (o /new-migration e os agentes do saas-builder-br usam esta skill; não há outro template). Gera no arquétipo do projeto, com o arquétipo E do Padrão SaaS v3.2 como padrão — helpers private.*, (select private.current_user_id()), search_path = '', enable + force RLS, policies por operação to authenticated, grants explícitos, FK composta com a coluna de tenant e transição crítica só por RPC. Use quando o usuário pedir "criar migration", "nova tabela", "preciso de uma tabela X", "gera o SQL de [feature]", "supabase migrator". Se o projeto tem docs/standards/, as normas do projeto (DATABASE, MULTI_TENANCY, ACCESS_CONTROL) prevalecem.
+description: Gerador único de migrations Supabase/Postgres dos plugins do marketplace (o /new-migration e os agentes do saas-builder-br usam esta skill; não há outro template). Gera no arquétipo do projeto, com o arquétipo E do Padrão SaaS v3.3 como padrão — helpers private.*, (select private.current_user_id()), search_path = '', enable + force RLS, policies por operação to authenticated, grants explícitos, FK composta com a coluna de tenant e transição crítica só por RPC. Use quando o usuário pedir "criar migration", "nova tabela", "preciso de uma tabela X", "gera o SQL de [feature]", "supabase migrator". Se o projeto tem docs/standards/, as normas do projeto (DATABASE, MULTI_TENANCY, ACCESS_CONTROL) prevalecem.
 ---
 
 # supabase-migrator

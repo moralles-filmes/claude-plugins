@@ -2,7 +2,7 @@
 
 Referência completa do `rls-reviewer`. Carregue sob demanda.
 
-> **Convenção:** `<TC>` = a(s) coluna(s) de tenant do projeto, `<R>` = o resolver canônico, `<WP>` = o caminho de escrita — tudo vindo do `.claude/tenancy-profile.yml` (skill [tenant-model]). Os exemplos corretos usam o **arquétipo E** (padrão do Padrão SaaS v3.2: `private.allowed_company_ids`/`allowed_location_ids`, `(select private.current_user_id())`). Os exemplos com `get_current_company_id()` ilustram o arquétipo A (legado). Os **anti-patterns** valem em qualquer arquétipo. Projeto com `docs/standards/`: as normas dele prevalecem.
+> **Convenção:** `<TC>` = a(s) coluna(s) de tenant do projeto, `<R>` = o resolver canônico, `<WP>` = o caminho de escrita — tudo vindo do `.claude/tenancy-profile.yml` (skill [tenant-model]). Os exemplos corretos usam o **arquétipo E** (padrão do Padrão SaaS v3.3: `private.allowed_company_ids`/`allowed_location_ids`, `(select private.current_user_id())`). Os exemplos com `get_current_company_id()` ilustram o arquétipo A (legado). Os **anti-patterns** valem em qualquer arquétipo. Projeto com `docs/standards/`: as normas dele prevalecem.
 
 ## Modelo mental: as 4 camadas (parametrizado)
 

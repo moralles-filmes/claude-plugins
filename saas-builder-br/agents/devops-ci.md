@@ -214,6 +214,17 @@ Ordem: banco (expand, compatível com o código no ar) → funções → fronten
 
 O token é de conta (`cfat_…`), com escopo mínimo e validade; o checklist está no `cloudflare-deploy-guard`. Quem preferir a `cloudflare/wrangler-action` fixa a action por SHA e informa `wranglerVersion`. Não ligue o Workers Builds na mesma branch: seriam dois pipelines publicando produção, um deles sem aprovação.
 
+**Prova depois do deploy (Vercel ou Cloudflare).** O último step do job mede o que foi publicado com o `deploy-smoke.mjs` do saas-shield-br (o kit do Padrão SaaS copia para `scripts/security/`): headers, source map, arquivos sensíveis, redirect para HTTPS e o endereço padrão da plataforma, que não pode servir o app. Saída 1 reprova o job: faça o rollback da seção "Rollback" e corrija num PR.
+
+```yaml
+      - name: Prova do ambiente publicado
+        run: node scripts/security/deploy-smoke.mjs --url "${{ vars.APP_URL }}" --alt-url "${{ vars.APP_ALT_URL }}"
+```
+
+`APP_URL` é o domínio de produção e `APP_ALT_URL` o `https://<worker>.<subdominio>.workers.dev` (ou o `*.vercel.app`), os dois em Variables do Environment; `APP_ALT_URL` vazia só deixa essa prova de fora. Projeto com código de servidor na hospedagem (Worker com rotas, SSR, Next) acrescenta `--protected <rota que exige sessão>` e `--dynamic <rota respondida por código>`: é a prova de que o middleware roda. Com ambiente de staging, o mesmo step roda lá primeiro, com `--staging`, antes da aprovação de produção.
+
+A conta da Cloudflare (zona, WAF, cache, Access, tokens) não entra no pipeline de deploy: o `cloudflare-audit.mjs` roda à mão ou num workflow agendado, com um token só de leitura (`CLOUDFLARE_AUDIT_TOKEN`) diferente do token de deploy.
+
 # Segurança contínua — `.github/workflows/security.yml` e `.github/dependabot.yml`
 
 Roda no PR, na `main` e **toda semana**: CVE novo aparece sem ninguém mexer no código. Os scripts vêm do kit do Padrão SaaS (`scripts/security/`, copiados do saas-shield-br); sem o kit, o passo cai no `npm audit`.
@@ -404,6 +415,7 @@ O que o workflow garante:
 - [ ] Node do `.nvmrc` é LTS com suporte e é o mesmo da Vercel (Project Settings → Node.js Version); na Cloudflare o build roda no runner do CI, que já lê o `.nvmrc`
 - [ ] `.github/dependabot.yml` e push protection ligados
 - [ ] Cloudflare: um pipeline só publica produção (Actions ou Workers Builds), token de conta com escopo mínimo e validade, `VITE_*` nas Variables do Environment
+- [ ] `deploy-smoke.mjs` sem P0/P1 no ambiente publicado; na Cloudflare, `cloudflare-audit.mjs` rodado com token só de leitura (sem o token, zona, Access e tokens ficam como não verificados)
 - [ ] `auditoria.yml` com o secret `CLAUDE_CODE_OAUTH_TOKEN` e uma execução manual concluída (sistemas críticos)
 
 # Anti-padrões que você rejeita
@@ -433,5 +445,5 @@ O que o workflow garante:
 Vars: VITE_* → hospedagem (Vercel, ou variáveis de build na Cloudflare) · plataforma → supabase secrets · por empresa → Vault · deploy → Environment production
 Rollback: <seção do runbook>
 
-🚦 Gate final: vercel-deploy-guard ou cloudflare-deploy-guard (saas-shield-br) antes do primeiro deploy
+🚦 Gate final: vercel-deploy-guard ou cloudflare-deploy-guard (saas-shield-br) antes do primeiro deploy; deploy-smoke.mjs depois dele
 ```

@@ -3,7 +3,7 @@ name: novo-modulo
 description: "Cria um módulo ou submódulo novo num SaaS que segue o Padrão SaaS — árvore de permissões, migrations com tenant/filial e RLS, testes de isolamento, casos de uso, telas guiadas por permissão, doc do módulo e Definition of Done. Use quando o usuário pedir para criar, adicionar ou começar um módulo, submódulo, área ou funcionalidade de negócio nova (ex.: \"criar o módulo de estoque\", \"adicionar contas a receber no financeiro\"), ou para remover um módulo. Pressupõe o padrão instalado (docs/standards/MODULES.md); se não estiver, use $padrao-saas:aplicar antes."
 ---
 
-# Novo módulo — Padrão SaaS v3.2
+# Novo módulo — Padrão SaaS v3.3
 
 Você vai executar o procedimento de `docs/standards/MODULES.md` do projeto. Leia esse documento, `ACCESS_CONTROL.md`, `ARCHITECTURE.md` e `.claude/tenancy-profile.yml` antes de começar. Se o projeto não tem `docs/standards/`, pare e sugira `$padrao-saas:aplicar`.
 

@@ -1,4 +1,4 @@
-# Prompt inicial — Padrão SaaS v3.2
+# Prompt inicial — Padrão SaaS v3.3
 
 Cole o bloco abaixo como **primeira mensagem** num projeto, novo ou existente.
 
@@ -10,7 +10,7 @@ A primeira sessão termina num relatório e num plano. Nada de código de produt
 ---
 
 ```text
-Aplique o Padrão SaaS v3.2 neste projeto e prepare a implantação do modelo de acesso.
+Aplique o Padrão SaaS v3.3 neste projeto e prepare a implantação do modelo de acesso.
 
 ONDE ESTÁ O PADRÃO
 - Se a skill padrao-saas:aplicar estiver disponível, use-a.

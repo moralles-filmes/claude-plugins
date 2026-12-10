@@ -1,6 +1,6 @@
 # Banco de dados
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia ao criar ou alterar migration, policy, função/RPC, view, índice, query pesada, backup ou operação em produção.
 > Complementa: MULTI_TENANCY.md (RLS e FK composta), SECURITY.md §5 (bloqueio de escrita direta).
 

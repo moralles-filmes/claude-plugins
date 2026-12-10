@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Padrão SaaS v3.2 — Adapter de identidade: POSTGRES PURO (API própria, Cloud SQL)
+-- Padrão SaaS v3.3 — Adapter de identidade: POSTGRES PURO (API própria, Cloud SQL)
 --
 -- Substitui 00_identidade_supabase.sql quando o banco não é o Supabase ou quando a
 -- autenticação sai do Supabase Auth. O núcleo (01) e os módulos não mudam.

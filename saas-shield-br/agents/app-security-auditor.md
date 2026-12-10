@@ -59,7 +59,7 @@ Audite só o que existe no projeto. Área inexistente é N/A, com o que você pe
 
 ## 3. Códigos de verificação (OTP, recuperação de senha, magic link, código de convite)
 
-Vale para código que o projeto gera ou valida por conta própria (ex.: OTP por WhatsApp, SMS ou e-mail fora do Supabase Auth). Com o Supabase Auth nativo, confira o que estiver versionado em `supabase/config.toml` (`otp_expiry`, `otp_length`, `[auth.rate_limit]`, `[auth.captcha]`) e registre o painel como lacuna de cobertura.
+Vale para código que o projeto gera ou valida por conta própria (ex.: OTP por WhatsApp, SMS ou e-mail fora do Supabase Auth). Em projeto com o Padrão SaaS v3.3 ou mais novo, a régua é `docs/standards/SECURITY.md` §3.1: cite o item da norma no achado. Com o Supabase Auth nativo, confira o que estiver versionado em `supabase/config.toml` (`otp_expiry`, `otp_length`, `[auth.rate_limit]`, `[auth.captcha]`) e registre o painel como lacuna de cobertura.
 
 - **Geração:** CSPRNG (`crypto.randomInt`, `crypto.getRandomValues`, `gen_random_bytes`). `Math.random()`, timestamp, sequência ou valor derivado de telefone/ID é previsível. Mínimo de 6 dígitos; token de link com 128 bits ou mais.
 - **O código nunca volta ao cliente:** resposta da API, corpo de erro, `console.log`, log estruturado, analytics, ou tabela que o navegador consegue ler (confira grant e policy da tabela de códigos: SELECT para `authenticated`/`anon` expõe todos).

@@ -1,6 +1,6 @@
 # Contexto do projeto para agentes
 
-> Entrada única para Claude Code (via `CLAUDE.md` → `@AGENTS.md`) e Codex. Padrão SaaS v3.2.
+> Entrada única para Claude Code (via `CLAUDE.md` → `@AGENTS.md`) e Codex. Padrão SaaS v3.3.
 > Contém só o que todo agente precisa antes de tocar no sistema. Detalhes ficam em `docs/standards/`.
 > Meta: menos de 200 linhas. Não transformar em diário, changelog ou plano de tarefa.
 
@@ -79,6 +79,7 @@ padrão:     node scripts/check-padrao.mjs
 portável:   node scripts/check-portabilidade.mjs
 deps:       node scripts/security/deps-audit.mjs          (0 P0/P1; major = decisão do usuário)
 segredos:   node scripts/security/secret-scan.mjs --history
+no ar:      node scripts/security/deploy-smoke.mjs --url {{https://staging...}}   (depois de cada deploy)
 db local:   {{supabase start / supabase db reset}}   (nunca contra produção)
 ```
 

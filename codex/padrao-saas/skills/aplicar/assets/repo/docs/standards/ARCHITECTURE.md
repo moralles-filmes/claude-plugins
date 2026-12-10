@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia ao criar módulo, refatorar, criar caso de uso com mutação crítica, fila/job ou nova dependência.
 > Níveis: [N1] base · [N2] operação crítica · [N3] escala (ver AGENTS.md §5).
 
@@ -165,10 +165,10 @@ Lista, dashboard e exportação têm queries próprias. Uma consulta gigante rea
 
 **[N1]** O runner canônico do projeto é declarado no AGENTS.md §3. Não invente um mecanismo diferente por feature.
 
-**[N1]** Em serverless (Vercel), `after()`/`waitUntil` continuam o trabalho depois da resposta, mas **não são duráveis**: se a função cair, o trabalho some sem retry. Use-os só para trabalho descartável (métrica, log). Trabalho que não pode se perder vai para uma tabela ou fila persistente com consumidor. Opções em ordem de simplicidade:
+**[N1]** Em serverless (Vercel, Cloudflare Workers), `after()`/`waitUntil` continuam o trabalho depois da resposta, mas **não são duráveis**: se a função cair, o trabalho some sem retry. Use-os só para trabalho descartável (métrica, log). Trabalho que não pode se perder vai para uma tabela ou fila persistente com consumidor. Opções em ordem de simplicidade:
 
-1. Tabela (outbox/jobs) + pg_cron ou Vercel Cron acionando um endpoint/Edge Function consumidor.
-2. Supabase Queues (pgmq).
+1. Tabela (outbox/jobs) + pg_cron, Vercel Cron ou Cloudflare Cron Trigger acionando um endpoint/Edge Function consumidor.
+2. Supabase Queues (pgmq) ou Cloudflare Queues.
 3. Cloud Tasks / Pub/Sub, após migração para GCP.
 
 **[N1]** Todo job tem:

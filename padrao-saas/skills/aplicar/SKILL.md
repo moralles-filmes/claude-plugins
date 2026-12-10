@@ -1,9 +1,9 @@
 ---
 name: aplicar
-description: Instala, audita ou atualiza o Padrão SaaS v3.2 num repositório — AGENTS.md/CLAUDE.md enxutos, docs/standards normativos com manifest, regras por caminho, AGENTS.md aninhados para o Codex, permissões do Claude Code e o modelo de acesso (empresas, filiais, papéis e permissões por módulo/submódulo). Use quando o usuário pedir para aplicar, instalar, atualizar ou auditar o "padrão SaaS", inicializar o contexto de agentes de um projeto, reorganizar CLAUDE.md/AGENTS.md, ou implantar o controle de acesso por empresa/filial/módulo. Não use em tarefas comuns de código; para criar um módulo use padrao-saas:novo-modulo e, para mudança em várias camadas, padrao-saas:mudanca.
+description: Instala, audita ou atualiza o Padrão SaaS v3.3 num repositório — AGENTS.md/CLAUDE.md enxutos, docs/standards normativos com manifest, regras por caminho, AGENTS.md aninhados para o Codex, permissões do Claude Code e o modelo de acesso (empresas, filiais, papéis e permissões por módulo/submódulo). Use quando o usuário pedir para aplicar, instalar, atualizar ou auditar o "padrão SaaS", inicializar o contexto de agentes de um projeto, reorganizar CLAUDE.md/AGENTS.md, ou implantar o controle de acesso por empresa/filial/módulo. Não use em tarefas comuns de código; para criar um módulo use padrao-saas:novo-modulo e, para mudança em várias camadas, padrao-saas:mudanca.
 ---
 
-# Padrão SaaS v3.2 — aplicar num projeto
+# Padrão SaaS v3.3 — aplicar num projeto
 
 Você vai instalar ou alinhar o Padrão SaaS num repositório **sem reescrever o produto**. O resultado é uma camada de contexto que permite a qualquer agente (Claude Code ou Codex) trabalhar com segurança lendo só o necessário, e um plano para o modelo de acesso.
 
@@ -20,7 +20,9 @@ assets/repo/                    espelho da raiz de um projeto; copie daqui
   scripts/check-padrao.mjs      verificação do padrão para o CI
   scripts/check-portabilidade.mjs  verificação de portabilidade para o CI (GCP_MIGRATION §6)
   scripts/security/             cópia do saas-shield-br (não edite aqui): secret-scan.mjs (staged, histórico,
-                                pré-push), deps-audit.mjs (lockfiles, audit prod × dev, watchlist, Node), padrões
+                                pré-push), deps-audit.mjs (lockfiles, audit prod × dev, watchlist, Node), padrões,
+                                deploy-smoke.mjs (prova por HTTP do ambiente publicado) e cloudflare-audit.mjs
+                                (conta da Cloudflare pela API, só leitura)
   .githooks/pre-commit|pre-push  secret-scan para quem commita fora do Claude (terminal, IDE, Codex)
   .github/workflows/ci.yml        CI do PR: lint, typecheck, testes, build, padrão, banco local + pgTAP (avisa o que falta)
   .github/workflows/security.yml  deps-audit + secret-scan --history + Semgrep no PR, na main e toda semana
@@ -32,7 +34,7 @@ assets/repo/                    espelho da raiz de um projeto; copie daqui
 templates/sql/                  modelo de acesso testado nos adapters Supabase e Postgres puro:
                                 00 adapter de identidade (supabase | postgres), 01 núcleo, 02 exemplo de módulo,
                                 03 testes pgTAP do núcleo, 04 testes do adapter Supabase
-templates/settings/             regras ask dos MCPs Supabase e Vercel
+templates/settings/             regras ask dos MCPs Supabase, Vercel e Cloudflare
 ```
 
 ## 1. Limites desta execução
@@ -121,7 +123,8 @@ Copie também `docs/modules/_TEMPLATE.md`, `docs/adr/_TEMPLATE.md`, `docs/runboo
 Faça merge do `.claude/settings.json`:
 
 - nunca remova regras `deny`/`ask` já existentes;
-- acrescente as regras de `templates/settings/mcp-*.json` **somente** dos servidores MCP configurados no ambiente, com o nome real do servidor (`mcp__<servidor>__<ferramenta>`). Regra para ferramenta inexistente gera aviso na inicialização.
+- acrescente as regras de `templates/settings/mcp-*.json` **somente** dos servidores MCP configurados no ambiente, com o nome real do servidor (`mcp__<servidor>__<ferramenta>`). Regra para ferramenta inexistente gera aviso na inicialização;
+- no MCP da Cloudflare (`mcp-cloudflare.json`) a ferramenta `execute` lê e escreve pela mesma chamada, então o `ask` não separa leitura de escrita. A barreira de verdade é a credencial: avise o usuário de que o servidor deve ser conectado com token só de leitura ou restrito ao ambiente de teste (OPERATIONS §7).
 
 ### 4.5 Codex
 
@@ -227,6 +230,15 @@ Entregue nesta ordem e **pare** antes de qualquer alteração funcional, migrati
 - `scripts/check-portabilidade.mjs`: copie de novo (ignora `.wrangler/` e `.open-next/`). `docs/runbooks/MAINTENANCE.md`: a revisão de acessos cita a hospedagem e a validade dos tokens de deploy; se o seu já foi preenchido, ajuste à mão.
 - `.claude/settings.json`: `deny` de leitura/edição de `.dev.vars*` e `ask` para `wrangler deploy`, `versions deploy`, `versions upload`, `rollback`, `delete`, `pages deploy` e qualquer comando de secret. Faça o merge.
 - Projeto que hospeda (ou vai hospedar) na Cloudflare: acrescente `.dev.vars*` (com `!.dev.vars.example`) e `.wrangler/` ao `.gitignore`, registre a hospedagem no AGENTS.md §2 e rode o `saas-shield-br:cloudflare-deploy-guard`.
+
+**Norma de 3.2 para 3.3 (plugin 3.8):**
+
+- `docs/standards/`: substitua o corpo dos 13 padrões e o manifest (passos 1 a 3). Mudaram `SECURITY.md` (§3.1 nova, §6, §8.1 e §10), `OPERATIONS.md` (§2, §7 e §8), `ARCHITECTURE.md` e `GCP_MIGRATION.md`; nos demais só o cabeçalho. Atualize o rótulo "Padrão SaaS v3.3" no AGENTS.md e no `tenancy-profile.yml`, e copie de novo `scripts/check-padrao.mjs` e `scripts/check-portabilidade.mjs`.
+- **Regra nova que gera lacuna: SECURITY §3.1, códigos de verificação [N1].** Procure todo fluxo em que o sistema emite ou confere código ou link de uso único por conta própria (OTP por WhatsApp, SMS ou e-mail, recuperação de senha, magic link, convite) e confira os oito itens. Quem usa só o Supabase Auth nativo registra a configuração revisada em "Particularidades". Lacuna entra no plano como P1 quando o código libera login, troca de senha ou acesso; não corrija nesta execução. O `app-security-auditor` do saas-shield-br audita a mesma lista.
+- SECURITY §6 e §8.1 e OPERATIONS §2 passaram a nomear a Cloudflare ao lado da Vercel. Regra nova em OPERATIONS §2: preview que roda com os recursos de produção (o padrão das Version URLs da Cloudflare) fica desligado ou atrás de autenticação. Regra nova em OPERATIONS §7: MCP da hospedagem usa credencial só de leitura ou restrita ao ambiente de teste.
+- `scripts/security/`: copie de novo. Entraram `deploy-smoke.mjs` e `cloudflare-audit.mjs`. AGENTS.md §7 ganhou a linha `no ar:`; `docs/runbooks/MAINTENANCE.md` ganhou a prova depois de cada deploy de produção e a auditoria mensal da conta da Cloudflare. Faça o merge preservando os responsáveis e o histórico.
+- `templates/settings/mcp-cloudflare.json` (novo): acrescente só se o MCP da Cloudflare estiver configurado (§4.4).
+- Com ambiente publicado, rode `node scripts/security/deploy-smoke.mjs --url <staging>` e registre o resultado no AUDIT.md. Sem ambiente publicado ou sem o token de auditoria, registre como NÃO EXECUTADO, com o motivo.
 
 ## 10. Depois da instalação
 
