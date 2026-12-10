@@ -13,11 +13,13 @@
  * A anon key do Supabase em JWT continua bloqueando: pelo formato não dá para separar anon de
  * service_role sem decodificar, e um .env versionado não deve depender disso.
  *
+ * .dev.vars* (segredos locais do Wrangler/Cloudflare, mesmo formato) segue a mesma regra.
+ *
  * Este arquivo é copiado sem mudança para scripts/security/ dos projetos (kit do padrao-saas).
  */
 
-const ENV_FILE = /(^|\/)\.env($|\.)/i
-const ENV_DOC = /\.env(?:\.[^/]+)*\.(example|sample|template)$/i
+const ENV_FILE = /(^|\/)\.(?:env|dev\.vars)($|\.)/i
+const ENV_DOC = /\.(?:env|dev\.vars)(?:\.[^/]+)*\.(example|sample|template)$/i
 const PUBLIC_ENV_KEY = /^(NEXT_PUBLIC_|VITE_|PUBLIC_|EXPO_PUBLIC_|REACT_APP_|NUXT_PUBLIC_|GATSBY_)[A-Za-z0-9_]+$/
 const SECRET_NAME = /(_?api_?key|token|secret|password|passwd|credential|private_?key|service_?role|access_?key|cookie|(?:^|_)auth(?:$|_)|(?:^|_)dsn$)/i
 const CREDENTIAL_URL = /[a-z][a-z0-9+.-]*:\/\/[^\s/:@]+:[^\s/@]+@/i
@@ -34,7 +36,7 @@ const MAX_BYTES = 16384
 
 const norm = (p) => String(p).replace(/\\/g, '/')
 
-/** O caminho é um arquivo .env* que não é documentação (.example/.sample/.template). */
+/** O caminho é um arquivo .env* ou .dev.vars* que não é documentação (.example/.sample/.template). */
 export function isEnvFile(path) {
   const p = norm(path)
   return ENV_FILE.test(p) && !ENV_DOC.test(p)
@@ -75,6 +77,6 @@ export function envFileProblem(path, text) {
   return {
     id: 'env-file-versionado',
     name: 'Arquivo .env com valor que não é público',
-    reason: 'só .env.example/.sample/.template, ou .env com apenas variáveis públicas (NEXT_PUBLIC_, VITE_…) sem nome nem valor de segredo, podem ir para o Git',
+    reason: 'só .env.example/.sample/.template, ou .env/.dev.vars com apenas variáveis públicas (NEXT_PUBLIC_, VITE_…) sem nome nem valor de segredo, podem ir para o Git',
   }
 }

@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [2.6.0] — 2026-12-10
+
+Duas frentes: as lacunas do checklist "14 testes que um hacker faria no seu app" (XSS, SQL injection, OTP e adulteração de preço só existiam como linha da norma, sem auditor dono) e a cobertura de deploy na Cloudflare, ao lado da Vercel.
+
+### Adicionado
+- **Agente `app-security-auditor`** (read-only, contrato único): o que entra do cliente e o que sai para a tela. XSS e HTML não escapado (sinks, markdown com HTML bruto, URL `javascript:`, open redirect, HTML montado no servidor, `postMessage`); injection (SQL concatenado, `EXECUTE` com `||`/`format('%s')`, executor genérico de SQL por RPC, filtro PostgREST interpolado, comando, SSRF, entrada sem schema); códigos de verificação — OTP, recuperação de senha, magic link (CSPRNG, hash, expiração, limite de tentativas atômico, uso único, vínculo com quem pediu, limite de emissão, código fixo de teste, etapa pulável); e valores que só o servidor define (preço, total, desconto, quantidade, status, escrita direta do navegador em tabela de valor).
+- **`/pre-deploy`**: Etapa 4 (segurança da aplicação, com o agente novo), Etapa 10 (negócio, IA e dados, pelos auditores do saas-audit-br quando a release toca pagamento, cupom, IA ou upload) e Etapa 11 (prontidão de release: achados anteriores fechados com teste de regressão, CI verde no commit, staging, rollback escrito e monitoramento).
+- **Skill `cloudflare-deploy-guard`**: par do `vercel-deploy-guard` para Workers (static assets) e Pages, conferida na documentação da Cloudflare em 2026-12-10. São 40 itens, mais 8 quando há código de Worker: `vars` em texto puro × `wrangler secret`, variável que apaga o secret de mesmo nome, `secrets.required`, ambientes que não herdam nada; headers no `public/_headers` e no código (o `_headers` não vale para resposta de Worker); `.map` fora dos assets (`.assetsignore`); `workers_dev` e `preview_urls` desligados, Version URL pública rodando com secrets de produção; cache (assets imutáveis, Workers Cache sem `no-store`, chave de cache sem hostname); SSL/TLS, HSTS, WAF e rate limit da zona, que não cobre o `*.supabase.co`; token de conta com escopo mínimo; rollback. Fonte única do `wrangler.jsonc`, do `_headers` e do roteiro de migração Vercel → Cloudflare, inclusive desligar a Vercel depois.
+- **`/pre-deploy` Etapa 8** detecta a hospedagem (`vercel.json` → `vercel-deploy-guard`; `wrangler.*`, `open-next.config.ts`, `cloudflare.config.ts` ou `_headers` → `cloudflare-deploy-guard`; os dois durante a migração).
+- **Padrão `cloudflare-api-token`** na lista do hook (`cfat_`, `cfut_`, `cfk_`, `cfoat_`), com teste. Token antigo, sem prefixo, continua pego pelo nome da variável.
+- **`.dev.vars*` segue a regra do `.env` versionado** (`scripts/security/env-public.mjs`): o hook de commit/push, o hook MCP e o `secret-scan.mjs` (inclusive `--history`) bloqueiam o arquivo de segredos locais do Wrangler pelo nome, com teste.
+
+### Alterado
+- **`identity-access-auditor`**: IDOR/BOLA entra no escalonamento de privilégio — todo ID recebido conferido contra o tenant e contra o dono/permissão do recurso, em Edge Function, route handler, Server Action e RPC, inclusive dentro da mesma empresa. UUID não é controle. Antes, o item só existia no checklist do `edge-function-guard`.
+- **Máscara de segredo**: o `secret-hunter` mandava mostrar "os primeiros ~20 chars" (a chave inteira num access key ID da AWS). Agora: tipo, prefixo do provedor e no máximo os 4 últimos caracteres. A regra vale para todo auditor (`agent-result-contract`), junto com "parece seguro não é veredito".
+- **`agent-result-contract`**: matriz de severidade com SQL arbitrário, tomada de conta e valor de pagamento adulterável (P0), IDOR e XSS armazenado (P1); categorias `xss`, `injection`, `verification-code` e `server-owned-value`.
+- **`vercel-deploy-guard`**: os modelos de CSP deixaram de trazer `'unsafe-inline'` em `script-src` (o build do Vite não precisa; com ele a CSP não segura XSS). O modelo do Next continua report-only, marcado como etapa provisória até a CSP com nonce. Aviso novo: com `sourcemap: 'hidden'` os `.map` continuam em `dist/` e vão para o ar.
+- **`secret-scanner` / `secret-hunter`**: `.dev.vars*`, `wrangler.toml`/`wrangler.jsonc` (`vars` é texto puro) e valor fixo em workflow do GitHub Actions entram na varredura.
+- **`rotation-runbook`**: linhas para token e Global API Key da Cloudflare e para secret de Worker; a troca em todos os ambientes inclui `wrangler secret put` por ambiente; prova de que o token morreu (`/tokens/verify`).
+- **`cost-optimizer`**: lê também a fatura da Cloudflare (requisições e CPU de Workers, Workers Logs, R2, Workers Builds).
+- **`deps-audit.mjs`**: ignora `.wrangler/`, `.open-next/`, `.vinext/` e `.cloudflare/` (pastas geradas, com `package.json` sem lockfile).
+- README e INSTALL: contagem de skills, agentes e comandos corrigida.
+
+### Corrigido
+- **`deps-audit.mjs` no Windows.** O id do achado saía com `\` (`sem-lockfile:tools\script`), então uma exceção registrada no Windows não casava no CI Linux; o caminho relativo agora sai sempre com `/`. Gerenciador ausente (`bun`, `pnpm`) passou a ser detectado pelo PATH antes da execução: pelo `cmd.exe` não havia ENOENT, e a mensagem saía no idioma do sistema. Os 2 testes que falhavam no Windows passam.
+
 ## [2.5.0] — 2026-10-24
 
 Lacunas da auditoria de out/2026 (22 sistemas): dependências, histórico do git e runtime passam a ter processo executável, com critério de pronto.

@@ -27,7 +27,7 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const REPO_URL='https://github.com/moralles-filmes/claude-plugins';
 const PLUGINS={
   'padrao-saas':{displayName:'Padrão SaaS',short:'Arquitetura, multi-tenancy e acesso de SaaS',prompt:'Use $padrao-saas:aplicar para instalar, auditar ou atualizar o Padrão SaaS neste repositório.'},
-  'saas-shield-br':{displayName:'SaaS Shield BR',short:'Segurança e custo de SaaS Supabase + Vercel',prompt:'Use $saas-shield-br:pre-deploy para rodar o checklist de segurança antes do deploy.'},
+  'saas-shield-br':{displayName:'SaaS Shield BR',short:'Segurança e custo de SaaS Supabase + Vercel/Cloudflare',prompt:'Use $saas-shield-br:pre-deploy para rodar o checklist de segurança antes do deploy.'},
   'saas-builder-br':{displayName:'SaaS Builder BR',short:'Constrói SaaS multi-tenant Vite + Supabase',prompt:'Use $saas-builder-br:novo-saas para começar um SaaS novo a partir do conceito.'},
   'saas-audit-br':{displayName:'SaaS Audit BR',short:'Auditoria ponta a ponta de SaaS (P0–P3)',prompt:'Use $saas-audit-br:module para auditar um módulo do SaaS sem alterar código.'},
   'code-health':{displayName:'Code Health',short:'Dead code e código não-funcional em JS/TS',prompt:'Use $code-health:health para o relatório de saúde do código (dead code + não-funcional).'},

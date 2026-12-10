@@ -24,11 +24,12 @@ Só entra no hook o que é incidente num commit. O resto desta página é para o
 | `meta-access-token` | `EAA…` (WhatsApp Cloud API, Graph API) | Não casa dentro de base64 (precisa estar isolado) |
 | `database-url-with-password` | `postgres://usuario:senha@host`, mysql, mongodb, redis, amqp | Senha de exemplo (`password`, `senha`, `postgres`, `${VAR}`, `<…>`) e host local (`localhost`, `127.0.0.1`, `db`) passam |
 | `npm-access-token` | `npm_…` | Token de publicação: quem tem publica versão com malware no seu nome |
+| `cloudflare-api-token` | `cfat_…` (token de conta), `cfut_…` (token de usuário), `cfk_…` (Global API Key), `cfoat_…` (OAuth do `wrangler login`) | Formato com prefixo, de 2026. Token antigo (40 caracteres, sem prefixo) continua válido e só é pego pelo nome da variável em `.env`/`.dev.vars` |
 | `github-token` | `ghp_`, `gho_`, `ghs_`, `ghu_`, `ghr_` | |
 | `github-fine-grained-pat` | `github_pat_…` | |
 | `slack-token` | `xoxb-`, `xoxa-`, `xoxp-`, `xoxr-`, `xoxs-` | |
 | `private-key-block` | `-----BEGIN … PRIVATE KEY-----` | |
-| `env-file-versionado` | Arquivo `.env*` (fora `.example`/`.sample`/`.template`) com qualquer valor que não seja público | Regra em `scripts/security/env-public.mjs`, abaixo. Pega segredo sem formato conhecido (token da Z-API, da Vercel, senha) |
+| `env-file-versionado` | Arquivo `.env*` ou `.dev.vars*` (fora `.example`/`.sample`/`.template`) com qualquer valor que não seja público | Regra em `scripts/security/env-public.mjs`, abaixo. Pega segredo sem formato conhecido (token da Z-API, da Vercel, token antigo da Cloudflare, senha) |
 
 O hook varre o índice (`git cat-file --batch`), os arquivos que um `git add` anterior no mesmo comando vai adicionar e o working tree em `commit -a`/pathspec. No `git push`, varre os commits de `HEAD` que ainda não estão em nenhum remoto, o que cobre merge, cherry-pick e commit feito fora do Claude. A mensagem mostra só os primeiros caracteres do match. Falso-positivo: marque a linha com `secret-scan: ignore` ou registre em `.secret-scan-allow.json` (`file`, `id`, `commit` opcional, `reason` obrigatório).
 
@@ -36,7 +37,7 @@ O hook varre o índice (`git cat-file --batch`), os arquivos que um `git add` an
 
 Só `.env.example`/`.env.sample`/`.env.template` (documentação, sem valor real) ou um `.env*` em que **todas** as linhas são comentário, vazias ou `PREFIXO_PUBLICO_NOME=valor`, com prefixo que o framework já põe no bundle do navegador (`NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`, `EXPO_PUBLIC_`, `REACT_APP_`, `NUXT_PUBLIC_`, `GATSBY_`), sem nome com cara de segredo (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `SERVICE_ROLE`, `AUTH`, `DSN`…) e sem valor com formato de segredo (JWT, `sk-`, `AIza`, `sb_secret_`, PEM, URL com usuário:senha). Até 16 KB, uma linha por valor.
 
-A anon key do Supabase em JWT continua bloqueando: pelo formato não dá para separar anon de service_role, e um `.env` versionado não deve depender de decodificar. Coloque a anon/publishable key na Vercel, não no Git. É a mesma regra do gate do `ai-router-br` (`lib/security.mjs`, `publicEnvFile`), testada com os mesmos casos.
+A anon key do Supabase em JWT continua bloqueando: pelo formato não dá para separar anon de service_role, e um `.env` versionado não deve depender de decodificar. Coloque a anon/publishable key na hospedagem (variáveis da Vercel; na Cloudflare, variáveis de build do CI), não no Git. É a mesma regra do gate do `ai-router-br` (`lib/security.mjs`, `publicEnvFile`), testada com os mesmos casos.
 
 ## Supabase
 
@@ -98,7 +99,11 @@ A anon key do Supabase em JWT continua bloqueando: pelo formato não dá para se
 
 | Pattern | O que é | Severidade |
 |---|---|---|
-| `CLOUDFLARE_API_TOKEN\s*=\s*["'][A-Za-z0-9_-]{40,}` | Cloudflare API token | 🚨 |
+| `cfat_`, `cfut_`, `cfk_` ou `cfoat_` seguido de `[A-Za-z0-9_-]{40,}` | Cloudflare: token de conta, token de usuário, Global API Key e OAuth do `wrangler login` (formato com prefixo, de 2026) | 🚨 |
+| `CLOUDFLARE_API_TOKEN\s*=\s*["']?[A-Za-z0-9_-]{40,}` | Cloudflare API token no formato antigo (40 caracteres, sem prefixo; continua válido) | 🚨 |
+| `CLOUDFLARE_API_KEY\s*=\s*["']?[a-f0-9]{37,45}` | Global API Key antiga (hexadecimal) | 🚨 |
+| `vars` do `wrangler.jsonc`/`wrangler.json` ou `[vars]` do `wrangler.toml` com nome contendo `KEY`, `TOKEN`, `SECRET` ou `PASSWORD` | Segredo em texto puro na config do Worker (o lugar é `wrangler secret put`) | 🚨 se o valor for real |
+| `.dev.vars*` versionado | Segredos locais do Wrangler no Git | 🚨 (o hook bloqueia: `env-file-versionado`) |
 | `vercel_[a-z0-9]{24}` | Vercel deployment token | 🚨 |
 | `VERCEL_TOKEN\s*=\s*["'][A-Za-z0-9]+` | Vercel token | 🚨 |
 
@@ -160,7 +165,7 @@ O passo a passo está em [`rotation-runbook.md`](./rotation-runbook.md). Resumo 
 DETECTOU secret X (código, .env, bundle ou histórico)
 │
 ├── 1. Contenha no provedor: revogue/rotacione X e emita outra   ← SEMPRE primeiro
-├── 2. Troque em todos os ambientes (Vercel, Supabase, CI, workers, apps) e faça deploy
+├── 2. Troque em todos os ambientes (Vercel, Cloudflare, Supabase, CI, workers, apps) e faça deploy
 ├── 3. Prove que X morreu: requisição com X → 401/403
 ├── 4. Investigue o período exposto (desde quando, logs do provedor, forks)
 ├── 5. Remova do código atual (env no servidor; .env fora do Git)

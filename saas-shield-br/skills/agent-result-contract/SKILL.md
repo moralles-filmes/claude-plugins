@@ -20,13 +20,15 @@ Fonte única da verdade sobre **como um agente auditor reporta**. Nenhum agente 
 3. **Todo achado é acionável**: arquivo + linha, controle esperado, evidência (presente ou ausente), cenário concreto de falha, impacto, correção, teste de confirmação, confiança.
 4. **`service_role`/admin client não é seguro só por estar no backend.** Prove o filtro de tenant.
 5. **Confiança honesta**: `alta` (vi o vetor completo), `média` (indício forte, falta 1 elo), `baixa` (suspeita, precisa validação humana).
+6. **Achado não repete segredo.** Chave, token, senha ou código encontrado aparece como tipo + no máximo os 4 últimos caracteres. Nunca o valor inteiro nem os primeiros caracteres do corpo.
+7. **"Parece seguro" não é veredito.** Sem prova do controle, o item é `INCONCLUSIVE`, com o que falta para concluir.
 
 ## Matriz de severidade
 
 | Nível | Significado | Bloqueia release? |
 |---|---|---|
-| **P0** | Vazamento cross-tenant, acesso admin irrestrito, secret real exposto | **Sim** |
-| **P1** | Bypass de autorização, escrita no tenant errado, RLS ausente em tabela sensível | **Sim** |
+| **P0** | Vazamento cross-tenant, acesso admin irrestrito, secret real exposto, execução de SQL arbitrário, tomada de conta, valor de pagamento adulterável | **Sim** |
+| **P1** | Bypass de autorização, escrita no tenant errado, RLS ausente em tabela sensível, acesso a objeto de outro usuário (IDOR), XSS armazenado em área autenticada | **Sim** |
 | **P2** | Defesa em profundidade ausente, explorável com pré-condições | Não (mas registrar) |
 | **P3** | Manutenção, consistência, performance, custo | Não |
 
@@ -46,7 +48,7 @@ Fonte única da verdade sobre **como um agente auditor reporta**. Nenhum agente 
 ### FINDING-001 — <título curto>
 - Severidade: P0|P1|P2|P3
 - Bloqueante: sim|não
-- Categoria: <rls | tenant-isolation | secret | migration | identity | integration | perf | ...>
+- Categoria: <rls | tenant-isolation | secret | migration | identity | integration | xss | injection | verification-code | server-owned-value | perf | ...>
 - Local: <arquivo:linha>
 - Controle esperado: <o que deveria existir>
 - Evidência: <o que foi encontrado / o que está ausente>

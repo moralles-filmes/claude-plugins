@@ -70,7 +70,7 @@ description: Estrutura de pastas + arquivos canônicos para iniciar um novo SaaS
 ├── tailwind.config.ts
 ├── tsconfig.json
 ├── tsconfig.node.json
-├── vercel.json                      # devops-ci configura
+├── vercel.json                      # ou wrangler.jsonc + public/_headers; devops-ci configura
 └── vite.config.ts
 ```
 
@@ -195,6 +195,11 @@ dist-ssr
 
 # Vercel
 .vercel
+
+# Cloudflare (Wrangler): estado local e segredos de dev
+.wrangler
+.dev.vars*
+!.dev.vars.example
 
 # Supabase
 supabase/.branches

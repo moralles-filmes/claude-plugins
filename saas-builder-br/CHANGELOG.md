@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [1.8.0] — 2026-12-10
+
+### Adicionado
+- **Cloudflare como hospedagem, ao lado da Vercel.** O `arquiteto-chefe` registra a hospedagem do projeto (Vercel por padrão; Cloudflare Workers quando o usuário pedir ou o repositório já tiver `wrangler.*`) e chama o guard correspondente na Fase 8. O `devops-ci` ganhou a variante Cloudflare: `VITE_*` nas variáveis do build do CI, segredo de Worker por `wrangler secret put`, `wrangler.jsonc` e `_headers` vindos da skill `saas-shield-br:cloudflare-deploy-guard` (saas-shield-br 2.6.0), passos de deploy com o Wrangler do lockfile e o token só no step que usa, rollback com `wrangler rollback`, checklist e anti-padrões.
+- `vite-react-arquitetura`: `.gitignore` com `.wrangler` e `.dev.vars*`.
+
+### Alterado
+- `devops-ci`: aviso de que `sourcemap: "hidden"` deixa os `.map` em `dist/`, e eles sobem com o deploy se ninguém apagar.
+
 ## [1.7.0] — 2026-10-24
 
 ### Adicionado

@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [1.0.5] — 2026-12-10
+
+### Adicionado
+- `db-perf`: notas para Cloudflare Workers. `placement` (Smart Placement ou região fixa) quando o Worker faz várias idas ao banco, e Hyperdrive para conexão direta ao Postgres (com a connection string direta do Supabase, não a do pooler, e cliente por requisição).
+
 ## [1.0.4] — 2026-10-08
 
 ### Corrigido

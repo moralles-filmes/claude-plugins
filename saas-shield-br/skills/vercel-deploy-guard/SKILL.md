@@ -38,7 +38,7 @@ Você valida configuração Vercel antes de deploy ir pra produção. Foca em: s
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline'; frame-src https://js.stripe.com" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com; img-src 'self' data: https:; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline'; frame-src https://js.stripe.com; object-src 'none'; base-uri 'self'" }
       ]
     }
   ]
@@ -50,7 +50,7 @@ Você valida configuração Vercel antes de deploy ir pra produção. Foca em: s
 - [ ] `X-Content-Type-Options: nosniff`
 - [ ] `Referrer-Policy` configurado
 - [ ] `Permissions-Policy` (desliga APIs perigosas)
-- [ ] `Content-Security-Policy` ajustado pro stack (Supabase WSS, Stripe, etc.)
+- [ ] `Content-Security-Policy` ajustado pro stack (Supabase WSS, Stripe, etc.) e sem `'unsafe-inline'`/`'unsafe-eval'` em `script-src` (com eles a CSP não segura XSS — ver "CSP — montagem")
 
 ### Build & Bundle (4)
 
@@ -60,6 +60,7 @@ Você valida configuração Vercel antes de deploy ir pra produção. Foca em: s
   build: { sourcemap: mode === 'production' ? 'hidden' : true }  // 'hidden' gera mas não linka (Sentry); false não gera
   // next.config: productionBrowserSourceMaps fica false (padrão); suba os mapas só para o Sentry
   ```
+  Com `'hidden'`, os `.map` continuam em `dist/` e sobem junto com o bundle: `/assets/<arquivo>.js.map` responde a quem souber o nome. Envie-os ao Sentry e apague antes do deploy (`sourcemaps.filesToDeleteAfterUpload` do plugin do Sentry), ou use `false`.
 - [ ] Bundle gzipped < 250 KB inicial? (`rollup-plugin-visualizer` no Vite; `@next/bundle-analyzer` no Next)
 - [ ] Code-split por rota (`React.lazy` + `Suspense`)?
 - [ ] Imagens otimizadas (`<img loading="lazy">`, formatos modernos)?
@@ -107,7 +108,7 @@ Fonte única; o `devops-ci` do saas-builder-br referencia esta skill. Não mante
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         }
       ]
     },
@@ -159,7 +160,7 @@ A Vercel detecta o framework: sem `buildCommand`, `outputDirectory`, rewrite de 
 }
 ```
 
-> No Next, a CSP começa em **report-only** (SECURITY §8.1) e só vira `Content-Security-Policy` depois de conferir os relatórios: o runtime do Next injeta scripts inline. Para CSP com nonce, gere o header no `middleware.ts` em vez do `vercel.json`. Em dev, o Next precisa de `'unsafe-eval'`; não leve isso para produção.
+> No Next, a CSP começa em **report-only** (SECURITY §8.1) e só vira `Content-Security-Policy` depois de conferir os relatórios: o runtime do Next injeta scripts inline. Enquanto `script-src` tiver `'unsafe-inline'`, a CSP não segura XSS: trate este modelo como etapa provisória e passe para CSP com nonce, gerando o header no `middleware.ts` (`proxy.ts` no Next 16) em vez do `vercel.json`. Em dev, o Next precisa de `'unsafe-eval'`; não leve isso para produção.
 
 ## CSP — montagem para SaaS Supabase + Stripe + React
 
@@ -169,7 +170,7 @@ Content-Security-Policy:
   connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com https://*.sentry.io;
   img-src 'self' data: blob: https:;
   font-src 'self' data:;
-  script-src 'self' 'unsafe-inline' https://js.stripe.com;
+  script-src 'self' https://js.stripe.com;
   style-src 'self' 'unsafe-inline';
   frame-src https://js.stripe.com https://hooks.stripe.com;
   object-src 'none';
@@ -177,7 +178,7 @@ Content-Security-Policy:
   form-action 'self';
 ```
 
-`'unsafe-inline'` em scripts é geralmente necessário para Vite preload, mas se possível use nonces ou hashes.
+O build de produção do Vite não gera script inline: `script-src 'self'` basta. Se o `index.html` tiver `<script>` inline (snippet de analytics, tema anti-flash) ou o projeto usar `@vitejs/plugin-legacy`, mova o código para um arquivo ou libere só aquele bloco por hash (`'sha256-…'`). `'unsafe-inline'` ou `'unsafe-eval'` em `script-src` anula a proteção contra XSS e é 🟡 no checklist. Em `style-src`, `'unsafe-inline'` continua aceito (estilo inline de bibliotecas de UI). Apertou a CSP de um sistema que já está no ar? Publique primeiro como `Content-Security-Policy-Report-Only`, confira o console e só então troque.
 
 ## Saída
 

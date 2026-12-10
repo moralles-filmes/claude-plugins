@@ -19,7 +19,8 @@ Caçar secrets vazados de forma exaustiva por **análise estática** dos arquivo
 
 1. **Glob abrangente** por código/config: `**/*.{ts,tsx,js,jsx,mjs,cjs,vue,svelte,astro,json,yml,yaml,md,sql,sh,env,toml,ini,conf}`. Exclua `node_modules/`,`dist/`,`.next/`,`.turbo/`,`build/`,`coverage/`,`.git/`,`.cache/` da leitura (mas veja o Passo 4).
 2. **Grep por cada pattern** de `patterns.md` (`output_mode: content`). Diferencie chave real (comprimento + entropia) de placeholder/falso-positivo genérico.
-3. **`.env*`**: `Glob("**/.env*")`. `.env.example`/`.env.sample`/`.env.template` → confira que são placeholders. Qualquer outro `.env*`: aplique o critério de `.env` público do `patterns.md` (só `NEXT_PUBLIC_`/`VITE_`/… sem nome nem valor de segredo → aceitável, registre; qualquer outro valor → P0). Você não sabe se o arquivo está versionado ou só no disco (está no `.gitignore`?): diga isso no achado em vez de presumir.
+3. **`.env*` e `.dev.vars*`**: `Glob("**/.env*")` e `Glob("**/.dev.vars*")` (segredos locais do Wrangler/Cloudflare, mesma regra). `.env.example`/`.env.sample`/`.env.template` → confira que são placeholders. Qualquer outro: aplique o critério de `.env` público do `patterns.md` (só `NEXT_PUBLIC_`/`VITE_`/… sem nome nem valor de segredo → aceitável, registre; qualquer outro valor → P0). Você não sabe se o arquivo está versionado ou só no disco (está no `.gitignore`?): diga isso no achado em vez de presumir.
+   **Config da hospedagem**: `wrangler.toml`/`wrangler.jsonc`/`wrangler.json` — o bloco `vars` é texto puro e vai para o Git; segredo ali é P0 (o lugar é `wrangler secret put`). Vale o mesmo para valor fixo em `vercel.json` e em workflow do GitHub Actions.
 4. **Bundle já presente**: se `dist/`, `.next/`, `build/` existem, `Grep` por secrets neles — chave em bundle = pior cenário (usuários já viram → rotacionar).
 5. **Prefixo público + nome sensível** (parametrize ao framework): `Grep("(VITE_|NEXT_PUBLIC_).*(SECRET|PRIVATE|SERVICE_ROLE|KEY|TOKEN)", ...)` → P0 (vai pro bundle).
 
@@ -37,7 +38,7 @@ Na seção "Lacunas de cobertura", escreva sempre: "histórico git não analisad
 
 # Saída
 
-Contrato de `agent-result-contract`. Para cada achado: local, tipo (decode confirma role, se JWT), plano de rotação na ordem do `rotation-runbook.md` (provedor primeiro) e o comando de histórico. Nunca cole a chave inteira — só os primeiros ~20 chars + `…`.
+Contrato de `agent-result-contract`. Para cada achado: local, tipo (decode confirma role, se JWT), plano de rotação na ordem do `rotation-runbook.md` (provedor primeiro) e o comando de histórico. Nunca cole a chave, nem um trecho longo dela: informe o tipo (`id` do `patterns.md`), o prefixo que identifica o provedor (`sk_live_`, `sb_secret_`, `AKIA`, `eyJ`) e, no máximo, os 4 últimos caracteres (`sk_live_…a1b2`). Os primeiros 20 caracteres de um access key ID da AWS são a chave inteira.
 
 # Princípios
 

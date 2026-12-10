@@ -36,7 +36,7 @@ Rode scan completo de secrets. O histórico é **executado** aqui, na sessão pr
    `CLEAN` só quando histórico **e** estático passaram. Histórico pulado ou inconclusivo nunca é `CLEAN`.
 
 5. **Se houver críticos**, conduza o runbook com o usuário (rotação real é ele quem executa ou autoriza) e ofereça:
-   - atualização das env vars na Vercel/Supabase depois da chave nova;
+   - atualização das env vars na hospedagem (Vercel ou Cloudflare) e no Supabase depois da chave nova;
    - PR com a remoção do secret do código e o `.gitignore`;
    - registro do incidente; reescrita do histórico só se o usuário decidir, por último.
 

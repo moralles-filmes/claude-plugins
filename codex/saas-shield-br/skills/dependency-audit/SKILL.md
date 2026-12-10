@@ -70,7 +70,7 @@ Se o npm 10.9.x falhar com `Cannot read properties of null (reading 'edgesOut')`
    O lockfile grava o hash de integridade. O Dependabot não atualiza dependência por URL: anote o pacote na watchlist do projeto (`docs/security/exceptions.json` com prazo de revisão, ou a seção de manutenção).
 4. **Correção só numa major** (zod 3 → 4, react-router 6 → 7, Expo 52 → 57, NestJS 10 → 11, Sentry 8 → 11, puppeteer + `@sparticuz/chromium`): **PARE. É decisão do usuário.** Entregue o plano abaixo e espere aprovação explícita. Enquanto não migra: mitigação (ex.: limitar o tamanho do payload antes do `zod.parse`) e exceção com prazo.
 5. **Lockfile duplicado:** fique com o do `packageManager`, apague os outros, instale limpo (`npm ci` / `pnpm install --frozen-lockfile` / `bun install --frozen-lockfile`), rode build e testes.
-6. **Runtime:** a mesma LTS (22 ou 24) em `engines.node`, `.nvmrc`, `node-version-file: .nvmrc` no CI, `FROM node:` e Vercel (Project Settings → Node.js Version). Subir o Node pode ser pré-requisito de uma major (React Router 7, puppeteer novo): ordene o plano.
+6. **Runtime:** a mesma LTS (22 ou 24) em `engines.node`, `.nvmrc`, `node-version-file: .nvmrc` no CI, `FROM node:` e Vercel (Project Settings → Node.js Version; na Cloudflare o build roda no runner do CI, que lê o `.nvmrc`). Subir o Node pode ser pré-requisito de uma major (React Router 7, puppeteer novo): ordene o plano.
 
 Exceção (risco aceito temporariamente) em `docs/security/exceptions.json`:
 ```json

@@ -48,7 +48,7 @@ Lê migrations e `supabase/seed.sql` (tabelas, views e materialized views, com o
 node - <<'EOF'
 const fs = require('fs'), path = require('path');
 const W = '.code-health/work/supabase';
-const SKIP_DIR = /^(node_modules|\.git|\.next|dist|build|coverage|\.vercel|\.turbo|\.code-health|\.saas-audit)$/;
+const SKIP_DIR = /^(node_modules|\.git|\.next|dist|build|coverage|\.vercel|\.wrangler|\.open-next|\.turbo|\.code-health|\.saas-audit)$/;
 const walk = (dir, ok, out = []) => {
   if (!fs.existsSync(dir)) return out;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

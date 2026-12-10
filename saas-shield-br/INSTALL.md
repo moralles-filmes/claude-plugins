@@ -184,13 +184,13 @@ claude plugin uninstall saas-shield-br
 ### Skills soltas (Windows)
 ```powershell
 $claudeDir = "$env:USERPROFILE\.claude"
-@('tenant-model','agent-result-contract','rls-reviewer','multi-tenant-auditor','secret-scanner','supabase-migrator','edge-function-guard','cost-optimizer','schema-diff','vercel-deploy-guard') | ForEach-Object {
+@('tenant-model','agent-result-contract','rls-reviewer','multi-tenant-auditor','secret-scanner','supabase-migrator','edge-function-guard','cost-optimizer','schema-diff','vercel-deploy-guard','cloudflare-deploy-guard','dependency-audit') | ForEach-Object {
   Remove-Item -Recurse -Force "$claudeDir\skills\$_" -ErrorAction SilentlyContinue
 }
-@('rls-auditor','tenant-isolation-auditor','identity-access-auditor','integration-reliability-auditor','secret-hunter','migration-validator') | ForEach-Object {
+@('rls-auditor','tenant-isolation-auditor','identity-access-auditor','integration-reliability-auditor','secret-hunter','migration-validator','app-security-auditor') | ForEach-Object {
   Remove-Item -Force "$claudeDir\agents\$_.md" -ErrorAction SilentlyContinue
 }
-@('audit-tenant','check-rls','secret-scan','pre-deploy','new-migration') | ForEach-Object {
+@('audit-tenant','check-rls','secret-scan','deps-audit','pre-deploy','new-migration') | ForEach-Object {
   Remove-Item -Force "$claudeDir\commands\$_.md" -ErrorAction SilentlyContinue
 }
 ```

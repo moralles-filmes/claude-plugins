@@ -1,5 +1,15 @@
 # Changelog — padrao-saas
 
+## 3.7.0
+
+A norma continua v3.2: `docs/standards/` e o manifest não mudaram. Projetos já instalados fazem o merge descrito na skill `aplicar` §9 ("Plugin 3.7").
+
+- **Cloudflare no kit.** `scripts/security/` (cópia do saas-shield-br 2.6.0) trata `.dev.vars*`, o arquivo de segredos locais do Wrangler, como `.env`: bloqueia no commit, no push e no histórico. Também bloqueia token da Cloudflare (`cloudflare-api-token`) e deixa de varrer as pastas geradas `.wrangler/` e `.open-next/` (`deps-audit.mjs`, `check-portabilidade.mjs`). No Windows, o `deps-audit.mjs` passa a gerar o id do achado com `/`, igual ao CI Linux. `.claude/settings.json` ganhou `deny` de leitura/edição de `.dev.vars*` e `ask` para os comandos do Wrangler que tocam produção (`deploy`, `versions deploy`, `versions upload`, `rollback`, `delete`, `pages deploy` e todo comando de secret), ao lado dos da Vercel.
+- **AGENTS.md do kit:** a hospedagem virou campo a preencher (`{{Vercel | Cloudflare}}`) e o trabalho assíncrono durável lista Cloudflare Cron Triggers e Queues.
+- **`aplicar`:** a verificação de exposição de segredos confere `.dev.vars*` e `.wrangler/` no `.gitignore`; a auditoria de integrações olha as URLs de preview e `workers.dev`.
+- **`mudanca`:** gates por camada com o `app-security-auditor` (entrada do usuário, conteúdo renderizado, OTP, valor gravado) e IDOR no `identity-access-auditor`.
+- A norma (`SECURITY.md` §6 e §8.1, `OPERATIONS.md` §3) ainda cita a Vercel como exemplo de hospedagem. O texto vale igual para a Cloudflare; trocar a redação é mudança de norma e fica para a próxima versão dela.
+
 ## 3.6.0
 
 A norma continua v3.2: `docs/standards/` e o manifest não mudaram. Projetos já instalados fazem o merge descrito na skill `aplicar` §9 ("Plugin 3.6").

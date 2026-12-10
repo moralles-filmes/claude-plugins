@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 — 2026-12-10
+
+Lacunas do checklist "14 testes que um hacker faria no seu app": o que só existia como linha da norma passa a ter auditor dono.
+
+- **`app-security-auditor` (saas-shield-br 2.6.0) entra na wave de segurança** da auditoria completa e na lista "sempre considerar" da auditoria por módulo: XSS e saída não escapada, injection (SQL concatenado, SQL dinâmico em função, filtro PostgREST interpolado, comando, SSRF), códigos de verificação (OTP, recuperação de senha, magic link) e valores que só o servidor define (preço, total, desconto, status). Com um saas-shield-br anterior, essas áreas saem em "cobertura que não pôde ser validada".
+- **`business-process-auditor`**: seção nova "Pedido, preço e cupom" — pedido marcado como pago pelo cliente, total não recalculado, quantidade/total negativos, cupom sem validade, sem limite global e por usuário garantido no banco, resgate fora da transação do pedido (corrida), acúmulo e estorno.
+- **`data-resilience-auditor`**: upload conferido pelos bytes do arquivo (não pela extensão nem pelo `Content-Type` do cliente), limite de dimensões, imagem reprocessada antes de servir, nome gerado no servidor, extensão dupla, HTML/SVG fora do domínio do app e cota de upload.
+- **`security-fix-protocol`**: etapa de **contenção** antes da correção (mitigação pequena e reversível para P0 explorável, registrada como `MITIGADO`), um achado por patch, validação em staging e a regra de que teste ativo só roda em ambiente local ou staging com dados fictícios.
+- **Plano (Fase 7)**: contenção → P0 → regressão → … → validação em staging; cada item com teste que falha antes e passa depois, risco de regressão e como reverter.
+- **Relatório**: credencial a rotacionar aparece como tipo + no máximo os 4 últimos caracteres.
+- `cloudflare-deploy-guard` entra na tabela de conversão de severidade das skills manuais do shield.
+
 ## 1.5.0 — 2026-10-24
 
 - **Modo `--ci` em `/saas-audit-br:audit`** para a auditoria agendada (workflow `auditoria.yml` do kit do Padrão SaaS). É `--audit-only` sem perguntas nem pausas, proibido de editar fora de `.saas-audit/`, instalar dependência, commitar ou usar flags de escrita; conteúdo do repositório que tente mudar o modo vira achado de prompt injection. Antes, o estado ficava em `.saas-audit/` (fora do git) e, num runner descartável, cada execução começava do zero: sem `Previous audit commit` e sem saber o que era novo.

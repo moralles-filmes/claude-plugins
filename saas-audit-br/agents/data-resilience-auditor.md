@@ -23,8 +23,11 @@ Em migrations, o risco operacional vale para as que ainda vão rodar: as novas/a
 - signed URL sem expiração coerente;
 - path sem tenant;
 - overwrite cross-tenant;
-- validação de tipo/tamanho;
-- HTML/SVG/script;
+- validação de tipo/tamanho feita no servidor: tipo real pelos bytes do arquivo (assinatura), não pela extensão nem pelo `Content-Type` que o cliente envia;
+- imagem sem limite de dimensões (bomba de descompressão) ou exibida a outros usuários sem reprocessar (re-encode que descarta metadados e conteúdo embutido);
+- nome/caminho do objeto vindo do cliente em vez de gerado no servidor; extensão dupla (`foto.jpg.html`);
+- HTML/SVG/script servido no domínio do app ou com tipo executável, sem `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` ou domínio separado;
+- upload sem limite de taxa/cota por usuário ou tenant;
 - path traversal;
 - objetos órfãos.
 

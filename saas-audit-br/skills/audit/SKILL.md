@@ -91,7 +91,8 @@ Rode em paralelo, somente quando aplicável. Cada verificação tem **um dono e 
 | `rls-auditor` | **dono de policies e grants**: o conjunto de migrations (ou schema consolidado), pelo estado efetivo de cada tabela (policy recriada ou dropada depois não é achado): RLS + FORCE, policies `USING`/`WITH CHECK`, grants/revokes, views (`security_invoker`), funções `SECURITY DEFINER` | código de aplicação |
 | `tenant-isolation-auditor` | **caminhos de código da aplicação**: frontend, Edge Functions, route handlers/server code, chamadas `.rpc()`/`.from()`, uso de `service_role`, tenant vindo de body/claim/payload, troca de tenant, joins | não re-revisa policies SQL nem faz inventário de RLS (pule os passos de inventário e de acesso direto ao banco do processo dele); lê SQL só para entender um caminho de código (ex.: a RPC chamada é `SECURITY DEFINER`?) |
 | `migration-validator` | só migrations **novas ou alteradas desde a baseline** ou as do PR/escopo informado; foco em idempotência, reversibilidade, compatibilidade e transação | nunca o histórico inteiro; RLS/tenant dessas migrations já está com o `rls-auditor` |
-| `identity-access-auditor` | memberships, papéis, convites, troca de workspace, sessão/JWT, super admin | — |
+| `identity-access-auditor` | memberships, papéis, convites, troca de workspace, sessão/JWT, super admin, objeto de outro usuário por troca de ID (IDOR) | — |
+| `app-security-auditor` | **entrada e saída da aplicação**: XSS e HTML não escapado, injection (SQL concatenado, SQL dinâmico em função, filtro PostgREST interpolado, comando, SSRF), códigos de verificação (OTP, recuperação, magic link) e valores que só o servidor define (preço, total, desconto, status) | papel/tenant no payload (identity/tenant), upload (`data-resilience-auditor`), regra de cupom e estado do pedido (`business-process-auditor`), tools de IA (`ai-automation-auditor`) |
 | `integration-reliability-auditor` | webhooks, filas/workers, APIs externas | — |
 
 Migrations para o `migration-validator` (os agentes do shield não têm shell; calcule você, com o diretório de migrations do mapa, ex.: `supabase/migrations`):
@@ -112,7 +113,8 @@ Lista vazia → `migration-validator` N/A, com o motivo "histórico já aplicado
 
 Seleção:
 - sem tenancy → pule tenant/RLS específicos e registre N/A;
-- sem integrações/webhooks/fila → integration-reliability N/A.
+- sem integrações/webhooks/fila → integration-reliability N/A;
+- `app-security-auditor` roda sempre que houver interface ou API: diga no prompt se o mapa achou checkout/pagamento, login por código próprio (OTP por WhatsApp/SMS/e-mail) e conteúdo rico (HTML, markdown, e-mail montado), para ele priorizar. Versão do saas-shield-br sem esse agente → registre XSS, injection, códigos de verificação e adulteração de valor em "cobertura que não pôde ser validada".
 
 Forneça a cada agent:
 - mapa resumido;
@@ -228,7 +230,7 @@ Os agentes de origem usam escalas diferentes. Converta na consolidação (a esca
 | Origem | Escala do agente | Vira |
 |---|---|---|
 | `saas-shield-br` (todos os auditores) | P0 / P1 / P2 / P3 | igual |
-| skills do shield em modo manual (`rls-reviewer`, `edge-function-guard`, `vercel-deploy-guard`, `schema-diff`) | 🚨 bloqueante / 🟡 atenção / 🔵 info | 🚨 → P0 se vazamento cross-tenant ou secret real, senão P1 · 🟡 → P2 · 🔵 → P3 |
+| skills do shield em modo manual (`rls-reviewer`, `edge-function-guard`, `vercel-deploy-guard`, `cloudflare-deploy-guard`, `schema-diff`) | 🚨 bloqueante / 🟡 atenção / 🔵 info | 🚨 → P0 se vazamento cross-tenant ou secret real, senão P1 · 🟡 → P2 · 🔵 → P3 |
 | `code-health:functional-auditor` | BLOCKER / HIGH / MEDIUM / LOW | BLOCKER → P1 (P0 só se expõe dado/pagamento) · HIGH → P2 (P1 se em rota pública/checkout) · MEDIUM → P3 · LOW → P3 opcional |
 | `code-health:supabase-auditor` | BLOCKER / HIGH / MEDIUM / LOW | mesma regra acima |
 | `code-health:dead-code-scanner` | confidence high / medium / low | P3 (não é vulnerabilidade); sobe para P2 só se o dead code esconde secret ou rota ativa |
@@ -264,15 +266,19 @@ Grave `FINDINGS.md`.
 Crie `.saas-audit/PLAN.md`.
 
 Ordem:
+0. contenção dos P0 exploráveis agora (mitigação pequena e reversível, descrita em `security-fix-protocol`; em produção é ação manual do usuário);
 1. P0;
 2. regressão P0;
 3. P1;
 4. regressão;
 5. P2;
 6. P3 relevante somente em `--full`;
-7. regressão final.
+7. regressão final;
+8. validação em staging antes de produção, com plano de rollback, quando o projeto tiver esses ambientes.
 
-Agrupe correções por causa raiz para evitar patches contraditórios.
+Agrupe correções por causa raiz para evitar patches contraditórios. Cada causa raiz é um patch com o próprio teste: não misture achados diferentes no mesmo diff.
+
+Para cada item do plano, registre: finding, arquivos, teste que falha antes e passa depois, risco de regressão e como reverter.
 
 Dívida legada de portabilidade entra no plano como "reduzir linha de base por módulo" (módulo, nº de violações, ordem sugerida), fora das ondas de correção do audit.
 
@@ -364,7 +370,7 @@ Gere `.saas-audit/REPORT.md` com:
 11. testes e resultados;
 12. build/lint/typecheck;
 13. Padrão SaaS: resultado do `check-padrao` e portabilidade (total por regra, dívida nova × legada, top módulos, linha de base presente ou não);
-14. credenciais a rotacionar, mascaradas;
+14. credenciais a rotacionar, mascaradas (tipo + no máximo os 4 últimos caracteres);
 15. ações manuais;
 16. riscos residuais;
 17. cobertura que não pôde ser validada.

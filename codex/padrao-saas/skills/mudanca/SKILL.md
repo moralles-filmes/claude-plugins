@@ -78,7 +78,8 @@ Leia o `AGENTS.md` (§8, §9 e §10) e só os padrões que o roteador do §8 ped
    - banco → `migration-validator` ou `rls-auditor`;
    - servidor → `tenant-isolation-auditor`;
    - integração → `secret-hunter` e `integration-reliability-auditor`;
-   - permissões e papéis → `identity-access-auditor`.
+   - permissões, papéis e rota que recebe ID de recurso → `identity-access-auditor`;
+   - entrada do usuário, conteúdo renderizado, código de verificação (OTP) e valor gravado (preço, total, status) → `app-security-auditor`.
 
    Bloqueante devolve a fase ao executor; ela não fecha.
 5. **Feche a fase.** Atualize o STATE.md (fase concluída, executor, validação que rodou, pendências, próximo passo). Se o usuário quiser um commit por fase, faça commit local na branch de trabalho; push só com autorização (AGENTS.md §6).
