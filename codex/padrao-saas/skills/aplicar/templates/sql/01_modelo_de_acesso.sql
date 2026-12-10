@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Padrão SaaS v3.2 — Modelo de acesso
+-- Padrão SaaS v3.3 — Modelo de acesso
 -- Empresa (tenant) → Filial → Usuário, com usuário em várias empresas, papéis por empresa,
 -- concessões diretas e permissões por módulo / submódulo / ação.
 --

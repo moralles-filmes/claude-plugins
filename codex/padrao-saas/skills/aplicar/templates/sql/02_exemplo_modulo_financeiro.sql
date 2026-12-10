@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Padrão SaaS v3.2 — EXEMPLO de módulo sobre o modelo de acesso
+-- Padrão SaaS v3.3 — EXEMPLO de módulo sobre o modelo de acesso
 -- Mostra os três padrões que todo módulo usa:
 --   1. tabela da EMPRESA (fornecedores): filtra por company_id
 --   2. tabela da FILIAL (contas a pagar): filtra por location_id, FK composta garante a empresa

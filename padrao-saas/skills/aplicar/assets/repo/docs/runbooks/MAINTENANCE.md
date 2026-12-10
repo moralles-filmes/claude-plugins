@@ -12,6 +12,8 @@
 | Semanal | Dependências e segredos (CVE novo aparece sem mudança de código) | `security.yml` agendado verde: `node scripts/security/deps-audit.mjs` (0 P0/P1) e `node scripts/security/secret-scan.mjs --history` | {{...}} |
 | Semanal | Análise estática | achados novos do Semgrep (job `sast` do `security.yml`, artefato `semgrep.json`) triados; depois de limpar o ruído, passe a reprovar o que o PR introduz | {{...}} |
 | Semanal (crítico) | Auditoria agendada | resumo da execução do `auditoria.yml` (`/saas-audit-br:audit --ci`): P0 novo reprova a execução; P0 persistente tem dono e prazo | {{...}} |
+| A cada deploy de produção | Prova do ambiente publicado | `node scripts/security/deploy-smoke.mjs --url <domínio> --alt-url <endereço padrão da plataforma>`, com `--protected` e `--dynamic` quando há código de servidor na hospedagem; 0 P0/P1 | {{...}} |
+| Mensal (Cloudflare) | Conta da hospedagem | `node scripts/security/cloudflare-audit.mjs --zone <zona> --config wrangler.jsonc`, com `CLOUDFLARE_AUDIT_TOKEN` só de leitura: SSL/TLS, WAF, cache, `workers.dev`, Access e validade dos tokens | {{...}} |
 | Mensal | Auditoria dos demais sistemas | `auditoria.yml` com cron mensal (`'7 6 1 * *'`) ou `/saas-audit-br:audit --audit-only` | {{...}} |
 | Mensal | Dependências | PRs do Dependabot (cooldown de 7 dias), agrupados, com pipeline verde; major é decisão com plano | {{...}} |
 | Mensal | Exceções de segurança | `docs/security/exceptions.json`: vencidas voltam a bloquear o CI; renove com mitigação ou corrija | {{...}} |

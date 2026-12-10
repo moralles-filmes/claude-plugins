@@ -1,4 +1,4 @@
-# Supabase Migrator — Templates (Padrão SaaS v3.2, arquétipo E)
+# Supabase Migrator — Templates (Padrão SaaS v3.3, arquétipo E)
 
 Templates do arquétipo E: `company_id` + `location_id`, membership consultada no banco e permissões `<modulo>.<submodulo>.<acao>`. A implementação de referência (helpers, tabelas de acesso e testes pgTAP) está em `padrao-saas/skills/aplicar/templates/sql/`; estes templates pressupõem que ela já foi aplicada.
 

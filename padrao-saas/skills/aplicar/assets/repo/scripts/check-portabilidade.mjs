@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/check-portabilidade.mjs — Padrão SaaS v3.2 (GCP_MIGRATION §6)
+ * scripts/check-portabilidade.mjs — Padrão SaaS v3.3 (GCP_MIGRATION §6)
  *
  * Mede se o código continua portável para fora do Supabase/Vercel. Acusa:
  *   sdk-fora-do-adapter   import de @supabase/* (ou SDK listado em "sdks"), ou do cliente

@@ -1,7 +1,7 @@
 # Portabilidade e migração para Google Cloud
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
-> Leia em tarefas de infraestrutura, Docker, workers dedicados ou quando uma decisão possa prender o projeto ao Supabase/Vercel.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Leia em tarefas de infraestrutura, Docker, workers dedicados ou quando uma decisão possa prender o projeto ao Supabase ou à hospedagem (Vercel, Cloudflare).
 
 ## 1. Princípio
 
@@ -10,7 +10,7 @@ Não migre antecipadamente. Preserve a **possibilidade** de migrar sem reescreve
 Portabilidade é obrigatória desde o primeiro módulo; a migração de infraestrutura só acontece com gatilho objetivo (custo, limite medido, contrato ou compliance). Este padrão não pode ser marcado como "não adotado".
 
 ```text
-Vercel + Supabase  →  Cloud Run + Supabase  →  Cloud Run + Cloud SQL
+Vercel ou Cloudflare + Supabase  →  Cloud Run + Supabase  →  Cloud Run + Cloud SQL
 ```
 
 ## 2. Matriz de dependências [N1]

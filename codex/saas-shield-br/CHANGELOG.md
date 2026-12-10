@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [2.7.0] — 2026-12-10
+
+O que o `cloudflare-deploy-guard` deixava como "não verificado, confirme no painel" agora tem script que mede. Os dois scripts só leem: nenhum altera a conta nem o ambiente.
+
+### Adicionado
+- **`scripts/security/cloudflare-audit.mjs`**: auditoria da conta da Cloudflare pela API, só com GET. Lê o token de `CLOUDFLARE_AUDIT_TOKEN` (nunca de argumento; Global API Key é recusada) e confere a zona (ativa, não pausada), SSL/TLS (`off`, `flexible`, `full` sem validação), Always Use HTTPS, TLS mínimo, TLS 1.3, HSTS, modo de desenvolvimento, rate limit e regras `skip` do WAF, cache rule ampla e page rule `cache_everything`, DNS sem proxy, `workers.dev` e Preview URLs de cada Worker, Custom Domains declarados no `wrangler.jsonc`, secrets obrigatórios ausentes, variável que apaga secret de mesmo nome, staging sem Access e tokens da conta (sem validade, perto de vencer, que criam outros tokens, sem uso). Permissão que falta vira "não verificado" e a saída é INCONCLUSIVO (2), nunca PASS. Não imprime token, valor de secret, e-mail nem conteúdo de registro DNS. 30 testes com respostas simuladas da API.
+- **`scripts/security/deploy-smoke.mjs`**: prova por HTTP do ambiente publicado, em qualquer hospedagem. Só GET, sem sessão e sem seguir redirect: headers de segurança no HTML e em resposta gerada por código (`--dynamic`), rota de servidor que exige sessão (`--protected`: 200 com conteúdo reprova, é a prova de que o middleware roda), source map público, arquivos sensíveis (`.env`, `.git/config`, `.dev.vars`, `wrangler.jsonc`), endereço alternativo servindo o app (`--alt-url` para `workers.dev` ou `*.vercel.app`), redirect de HTTP para HTTPS, CORS que reflete a origem e HTML ou resposta dinâmica em cache compartilhado. 20 testes, um deles contra um servidor local.
+- **`cloudflare-deploy-guard`**: seção "Verificação automática" (os dois comandos, as permissões do token de auditoria, como ler a saída e os limites) e tabela de decisão do adaptador de Next.js (vinext × OpenNext), que só fecha com a prova em staging do middleware.
+
+### Alterado
+- **`cloudflare-deploy-guard`, os dois pontos que estavam em aberto.** A documentação da Cloudflare afirma que todo hostname `workers.dev` é avaliado numa zona gerenciada por ela e que regra criada na sua zona só vale na sua zona: WAF, rate limit e cache rules não alcançam `workers.dev`, Preview URLs nem Version URLs. Afirma também que subrequisição entre Workers da mesma zona não passa pelo WAF do hostname de destino. Sobre o modo SSL, a documentação descreve os dois trechos (visitante ↔ Cloudflare e Cloudflare ↔ origem) e diz que `Off` derruba o HTTPS; que `Flexible` seja inofensivo em hostname servido só por Worker continua sendo dedução, e o guard diz isso com todas as letras.
+- **`cloudflare-deploy-guard`, Next.js**: o guia do OpenNext no site da Cloudflare lista "Node.js in Middleware" como não suportado, o que diverge do que o guard dizia. O texto agora registra a divergência e manda provar com o `deploy-smoke`.
+- **`/pre-deploy` Etapa 8**: depois do guard, roda o `deploy-smoke` no ambiente publicado e, na Cloudflare, o `cloudflare-audit` quando o usuário já exportou o token. Sem ambiente ou sem token, o item fica como NÃO VERIFICADO.
+- **`vercel-deploy-guard`**: seção "Prova no ambiente publicado" com o `deploy-smoke`.
+- **`app-security-auditor`**: em projeto com o Padrão SaaS v3.3, os achados de código de verificação citam `SECURITY.md` §3.1.
+- Rótulo da norma nos textos: Padrão SaaS v3.3.
+
+### Limites
+- Nenhum dos dois scripts rodou contra uma conta ou um deploy real nesta entrega: os testes usam o esquema OpenAPI público da Cloudflare, respostas simuladas e um servidor local. No primeiro uso, confira um item do relatório contra o painel.
+- O `cloudflare-audit` não lê Pages, regras no nível da conta nem o conteúdo das políticas do Access. `wrangler.toml` não é lido (use `wrangler.jsonc` ou informe os Workers com `--worker`).
+
 ## [2.6.0] — 2026-12-10
 
 Duas frentes: as lacunas do checklist "14 testes que um hacker faria no seu app" (XSS, SQL injection, OTP e adulteração de preço só existiam como linha da norma, sem auditor dono) e a cobertura de deploy na Cloudflare, ao lado da Vercel.

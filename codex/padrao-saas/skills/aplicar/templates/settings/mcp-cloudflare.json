@@ -1,0 +1,7 @@
+{
+  "_comentario": "Mescle em permissions.ask SOMENTE se o MCP da Cloudflare estiver configurado, trocando 'cloudflare-api' pelo nome do servidor. No servidor oficial (mcp.cloudflare.com/mcp, modo padrão) a ferramenta 'execute' chama a API da Cloudflare para ler E para escrever: o ask pede confirmação nas duas situações, e quem separa leitura de escrita é a credencial. Conecte o servidor com token só de leitura, ou restrito à conta de teste (OPERATIONS §7), e leia o código de cada 'execute' antes de aprovar. 'search', 'docs' e 'whoami' não alteram nada e ficam fora. Com '?codemode=false' o servidor registra uma ferramenta por operação da API (milhares): este modelo não cobre esse modo; liste em ask as operações de escrita que o projeto usa.",
+  "ask": [
+    "mcp__cloudflare-api__execute",
+    "mcp__cloudflare-api__submit_feedback"
+  ]
+}

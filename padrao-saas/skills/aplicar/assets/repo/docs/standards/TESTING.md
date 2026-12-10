@@ -1,6 +1,6 @@
 # Testes e CI
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia ao escrever ou alterar testes, corrigir bug, configurar CI ou definir quality gates.
 
 ## 1. Pirâmide [N1]

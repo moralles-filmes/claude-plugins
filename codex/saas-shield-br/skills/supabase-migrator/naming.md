@@ -1,6 +1,6 @@
 # Naming conventions
 
-> Projeto com `docs/standards/`: as convenções de lá prevalecem. Abaixo, o padrão do arquétipo E (Padrão SaaS v3.2).
+> Projeto com `docs/standards/`: as convenções de lá prevalecem. Abaixo, o padrão do arquétipo E (Padrão SaaS v3.3).
 
 ## Arquivos
 - `supabase/migrations/YYYYMMDDHHMMSS_<descricao_snake_case>.sql`

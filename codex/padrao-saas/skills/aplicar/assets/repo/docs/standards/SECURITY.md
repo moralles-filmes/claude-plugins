@@ -1,6 +1,6 @@
 # Segurança
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia ao tocar auth, sessão, permissões, RLS/grants, credenciais, dados pessoais, uploads, IA no produto ou ferramentas de agente.
 > Complementa: MULTI_TENANCY.md (isolamento), DATABASE.md (policies e funções), INTEGRATIONS.md (credenciais de provedor).
 
@@ -42,6 +42,19 @@ Passar em uma não implica passar nas outras. Verifique as três em todo caso de
 - **[N1]** Configuração do Supabase Auth revisada e registrada em "Particularidades": confirmação de e-mail, proteção contra senha vazada, política de senha, expiração de OTP e de links, URLs de redirect permitidas (lista exata, sem curinga amplo).
 - **[N1]** CAPTCHA ou proteção contra bots em cadastro, login e recuperação de senha quando o cadastro é aberto ao público.
 - **[N2]** MFA obrigatório para administradores da plataforma e para proprietários de empresa que movimentam dinheiro.
+
+### 3.1 Códigos de verificação [N1]
+
+Vale para todo código ou link de uso único que o sistema emite ou confere por conta própria: OTP por WhatsApp, SMS ou e-mail, recuperação de senha, magic link, convite. Com o Supabase Auth nativo, as mesmas exigências são atendidas pela configuração revisada no item acima (expiração, tamanho, rate limit e CAPTCHA).
+
+- Gerado com fonte criptográfica, nunca com `Math.random()`, horário, sequência ou dado do usuário. Mínimo de 6 dígitos; 128 bits ou mais quando vai em link.
+- Guardado só como hash com segredo do servidor (HMAC). O código nunca volta em resposta de API, mensagem de erro, log ou tabela que o cliente consegue ler.
+- Expira em 10 minutos ou menos e vale uma única vez: o consumo é atômico, e emitir um código novo invalida os anteriores.
+- No máximo 5 tentativas por código, contadas de forma atômica. Ao estourar, o código morre.
+- Vale só para o usuário, o destino, a finalidade e o pedido que o originou. Código de login não serve para trocar senha, e a verificação não aceita usuário nem destino vindos do body.
+- Emissão e verificação têm rate limit por destino, por conta e por IP, com intervalo mínimo de reenvio. A resposta é a mesma para conta existente e inexistente.
+- A etapa seguinte (definir senha, concluir login, liberar acesso) só funciona com a verificação registrada no servidor.
+- Nenhum código fixo e nenhum atalho de teste alcança produção.
 
 ## 4. Autorização [N1]
 
@@ -103,7 +116,7 @@ Classifique cada credencial antes de decidir onde ela pode ficar:
 | Sessão do usuário | Conforme o mecanismo | Cookies `httpOnly`, `secure`, `sameSite` adequados |
 
 - Nunca em Git, `.env.example` com valor, logs, traces, mensagens de erro, URLs com query string, prompts de IA, resultados de tool MCP ou documentação.
-- Segredos da aplicação ficam nas variáveis de ambiente da plataforma (Vercel, Supabase secrets), separados por ambiente.
+- Segredos da aplicação ficam no cofre de segredos da plataforma (variáveis de ambiente da Vercel, secrets de Worker na Cloudflare, Supabase secrets), separados por ambiente. Configuração versionada em texto puro (como `vars` do `wrangler`) e variável com prefixo público (`NEXT_PUBLIC_`, `VITE_`) não guardam segredo.
 - **[N2]** Segredos por tenant (token de cada cliente num provedor) ficam no Supabase Vault ou com criptografia em envelope. A tabela guarda só a referência.
 - **[N3]** Use GCP Secret Manager/KMS.
 - Cada credencial é usada só nos endpoints autorizados para sua função. Servidor de autorização e API podem ter hosts diferentes legitimamente; o que se impede é o envio a destino não autorizado.
@@ -141,10 +154,10 @@ Avalie conforme o contexto de cada mudança:
 
 ## 8.1 Camada web [N1]
 
-- Cabeçalhos: `Content-Security-Policy` (comece em report-only e aperte), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors` (ou `X-Frame-Options`) e `Permissions-Policy`. Na Vercel, em `vercel.json` ou no middleware.
+- Cabeçalhos: `Content-Security-Policy` (comece em report-only e aperte), `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors` (ou `X-Frame-Options`) e `Permissions-Policy`. Ficam na configuração da hospedagem (`vercel.json` na Vercel, `_headers` na Cloudflare) ou no middleware. Resposta gerada por código que essa configuração não alcança (SSR, Worker, function) recebe os cabeçalhos no código.
 - CORS das Edge Functions e route handlers: lista exata de origens por ambiente; nunca `*` em endpoint autenticado por cookie.
 - Source maps de produção não públicos.
-- O saas-shield-br (`vercel-deploy-guard`, `edge-function-guard`) verifica estes itens antes do deploy.
+- O saas-shield-br (`vercel-deploy-guard` ou `cloudflare-deploy-guard`, e `edge-function-guard`) verifica estes itens antes do deploy. `scripts/security/deploy-smoke.mjs` confere os cabeçalhos no ambiente publicado.
 
 ## 9. IA nas funcionalidades do produto
 
@@ -163,7 +176,7 @@ Avalie conforme o contexto de cada mudança:
 - **[N1]** Minimização: não colete nem guarde o que não é usado. Payloads de webhook, logs e exports têm retenção definida.
 - **[N1]** Logs pseudonimizam: id em vez de nome, telefone mascarado.
 - **[N2]** Existe processo para atender o titular (acesso, correção, exclusão/anonimização) que alcança banco, Storage, logs retidos e provedores.
-- **[N2]** Os operadores (Supabase, Vercel, Meta, Z-API, provedores de IA) e a região onde os dados ficam estão documentados.
+- **[N2]** Os operadores (Supabase, Vercel ou Cloudflare, Meta, Z-API, provedores de IA) e a região onde os dados ficam estão documentados.
 - **[N2]** Num incidente de segurança, o runbook prevê avaliar a comunicação à ANPD e aos titulares, conforme o art. 48 da LGPD.
 
 ## 11. Supply chain [N1/N2]

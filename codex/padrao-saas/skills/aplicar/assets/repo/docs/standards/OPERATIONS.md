@@ -1,6 +1,6 @@
 # Operações
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia em tarefas de Git, ambientes, deploy, produção, logs, monitoramento, incidentes ou configuração das ferramentas de agentes.
 
 ## 1. Git [N1]
@@ -23,10 +23,10 @@
 
 ## 2. Ambientes [N1]
 
-- Desenvolvimento, staging (quando existir) e produção são separados: projetos Supabase distintos, ambientes Vercel distintos, segredos distintos.
+- Desenvolvimento, staging (quando existir) e produção são separados: projetos Supabase distintos, ambientes distintos na hospedagem (Vercel ou Cloudflare), segredos distintos.
 - Dados de produção não são copiados para desenvolvimento sem anonimização (SECURITY §10).
-- O AGENTS.md registra as **referências** dos projetos (ref do Supabase, nome do projeto Vercel), nunca as chaves.
-- **Preview deployments** usam o banco de desenvolvimento ou uma branch do Supabase, e credenciais de sandbox. Token real de provedor (Z-API, Meta, gateway, e-mail) nunca fica no escopo Preview: um PR não pode mandar mensagem a cliente final.
+- O AGENTS.md registra as **referências** dos projetos (ref do Supabase, nome do projeto na Vercel ou do Worker na Cloudflare), nunca as chaves.
+- **Preview deployments** (previews da Vercel, Version URLs e previews da Cloudflare) usam o banco de desenvolvimento ou uma branch do Supabase, e credenciais de sandbox. Token real de provedor (Z-API, Meta, gateway, e-mail) nunca fica no escopo Preview: um PR não pode mandar mensagem a cliente final. Preview que roda com os recursos de produção (o padrão das Version URLs da Cloudflare) fica desligado ou atrás de autenticação.
 
 ## 3. Deploy e mudanças em produção [N1]
 
@@ -101,6 +101,7 @@ Em incidente com dados pessoais, avalie a comunicação à ANPD e aos titulares 
   - a proteção real é **não ter segredo de produção na máquina de desenvolvimento**.
 - **Servidores MCP usados pelos agentes:**
   - Supabase MCP aponta para o projeto de **desenvolvimento**, preferencialmente em modo somente leitura e restrito a um projeto (confira as opções na documentação do Supabase MCP);
+  - MCP da hospedagem (Vercel, Cloudflare) usa credencial só de leitura ou restrita ao ambiente de teste, e toda ferramenta que altera algo fica em `ask`;
   - nunca deixe um agente com MCP de escrita ligado à produção.
 - Instruções globais e pessoais (`~/.claude/`, `~/.codex/`) são do desenvolvedor. A configuração do projeto não depende delas e não as altera.
 
@@ -111,7 +112,7 @@ O sistema é mantido por calendário, não por lembrança. O calendário do proj
 | Cadência | Item |
 |---|---|
 | Semanal | Advisors de segurança e desempenho; dead-letter e itens em `UNKNOWN`; alertas silenciados |
-| Mensal | Dependências (Dependabot/Renovate, atualizações agrupadas e testadas); revisão de acessos a Supabase, Vercel, GitHub e contas de provedor (Business Manager, Z-API); custo por serviço |
+| Mensal | Dependências (Dependabot/Renovate, atualizações agrupadas e testadas); revisão de acessos a Supabase, hospedagem (Vercel ou Cloudflare), GitHub e contas de provedor (Business Manager, Z-API); custo por serviço |
 | Trimestral | Teste de restauração (DATABASE §8); rotação de chaves; versão de API dos provedores (deprecações da Graph API); flags mortas; jobs de retenção (DATABASE §10) |
 | Anual | Inventário LGPD e operadores; threat model dos módulos críticos; revisão dos planos e limites |
 

@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Padrão SaaS v3.2 — Adapter de identidade: SUPABASE AUTH
+-- Padrão SaaS v3.3 — Adapter de identidade: SUPABASE AUTH
 --
 -- Único arquivo do modelo de acesso que conhece o schema `auth` do Supabase.
 -- O núcleo (01_modelo_de_acesso.sql) só chama private.current_user_id() e referencia

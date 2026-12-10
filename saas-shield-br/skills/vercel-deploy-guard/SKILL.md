@@ -196,6 +196,18 @@ O build de produção do Vite não gera script inline: `script-src 'self'` basta
 🎯 Veredito: <DEPLOY APROVADO | BLOQUEADO POR <N> itens>
 ```
 
+## Prova no ambiente publicado
+
+O `vercel.json` diz o que deveria acontecer. O que o deploy responde, você mede (na sessão principal; precisa de shell e rede):
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/security/deploy-smoke.mjs --url https://<preview-ou-dominio> \
+  --protected /api/<rota-que-exige-sessao> --dynamic /api/<rota-publica> \
+  --alt-url https://<projeto>.vercel.app
+```
+
+Confere headers no HTML e nas respostas de function (onde `headers` do `vercel.json` pode não casar), rota protegida sem sessão (a prova de que o middleware roda), source map, arquivos sensíveis, CORS, cache e redirect para HTTPS. `--alt-url` aponta o endereço `*.vercel.app` que não deveria servir produção sem Deployment Protection. Saída 1 é bloqueante; 2 é INCONCLUSIVO (item fica como não verificado). Em projeto com o kit do Padrão SaaS, o script está em `scripts/security/deploy-smoke.mjs`.
+
 ## Comandos úteis
 
 ```bash

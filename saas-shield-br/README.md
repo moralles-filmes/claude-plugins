@@ -14,7 +14,7 @@ O plugin **não** tem um esquema de tenant fixo. Antes de auditar ou gerar, ele 
 | **D** | `unit_id` | set-returning (`current_unit_ids`) + `app.has_role` | server-scoped |
 | **E** (padrão para projeto novo) | `company_id` + `location_id` (filial) | set-returning (`private.allowed_company_ids`/`allowed_location_ids` por permissão `<modulo>.<submodulo>.<acao>`); empresa ativa da URL, confirmada pela membership | server-scoped + transição crítica por RPC |
 
-O arquétipo E é o do plugin **`padrao-saas`** (v3.2). Projeto com `docs/standards/` tem as normas do projeto (DATABASE, MULTI_TENANCY, ACCESS_CONTROL) como régua: elas prevalecem sobre os templates daqui. A–D ficam para projetos existentes.
+O arquétipo E é o do plugin **`padrao-saas`** (v3.3). Projeto com `docs/standards/` tem as normas do projeto (DATABASE, MULTI_TENANCY, ACCESS_CONTROL) como régua: elas prevalecem sobre os templates daqui. A–D ficam para projetos existentes.
 
 A skill **`tenant-model`** é a fonte única da verdade (spec do profile + detecção + arquétipos). A skill **`agent-result-contract`** define o formato de saída único de todos os auditores.
 
@@ -80,6 +80,8 @@ Os hooks só existem no Claude Code. Para commit humano, IDE e Codex, o kit do `
 |---|---|---|
 | `secret-scan.mjs` | `--staged`, `--outgoing`, `--history` (todas as refs), `--range A..B`; mesma lista do hook; nunca imprime o valor | 0 nada · 1 achado · 2 inconclusivo (clone raso) |
 | `deps-audit.mjs` | lockfiles, audit prod × dev (npm/pnpm/bun), watchlist, Node × fim de vida e × `engines` das dependências, exceções com prazo | 0 PASS · 1 P0/P1 · 2 inconclusivo |
+| `cloudflare-audit.mjs` | conta da Cloudflare pela API, só com GET e token de leitura em `CLOUDFLARE_AUDIT_TOKEN`: SSL/TLS da zona, WAF, rate limit, regras de cache, DNS sem proxy, `workers.dev` e previews, Custom Domains, Access, nomes dos secrets e tokens da conta; nunca imprime token nem valor | 0 PASS · 1 P0/P1 · 2 inconclusivo (permissão ausente) |
+| `deploy-smoke.mjs` | ambiente publicado (qualquer hospedagem), só com GET e sem sessão: headers, rota protegida (`--protected`), resposta gerada por código (`--dynamic`), source map, arquivos sensíveis, endereço alternativo (`--alt-url`), redirect para HTTPS, CORS e cache | 0 PASS · 1 P0/P1 · 2 inconclusivo |
 | `secret-patterns.mjs`, `env-public.mjs`, `watchlist.json` | fontes únicas dos padrões, da regra de `.env` público e das versões mínimas | — |
 
 O kit do `padrao-saas` copia esta pasta para `scripts/security/` dos projetos; o `validate.mjs` do marketplace confere que a cópia é idêntica.
@@ -132,7 +134,7 @@ claude plugin install saas-shield-br
 
 ## Versionamento
 
-Versão atual: **2.6.0** — ver [CHANGELOG.md](./CHANGELOG.md). A v2 é convention-driven e **breaking** vs. a v1 (agente `tenant-leak-hunter` fundido em `tenant-isolation-auditor`, contrato de saída novo, não assume mais `company_id`).
+Versão atual: **2.7.0** — ver [CHANGELOG.md](./CHANGELOG.md). A v2 é convention-driven e **breaking** vs. a v1 (agente `tenant-leak-hunter` fundido em `tenant-isolation-auditor`, contrato de saída novo, não assume mais `company_id`).
 
 ## Licença
 

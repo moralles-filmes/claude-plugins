@@ -1,6 +1,6 @@
 # Controle de acesso: empresas, filiais, papéis e permissões por módulo
 
-> Padrão SaaS v3.2 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
+> Padrão SaaS v3.3 — documento normativo. Não edite o corpo por projeto; adaptações vão em "Particularidades deste projeto", no final.
 > Leia ao criar módulo, tela, rota, RPC ou policy; ao mexer em convites, papéis, permissões, filiais ou planos.
 > Complementa: MULTI_TENANCY.md (isolamento entre empresas), SECURITY.md (autenticação), TENANT_LIFECYCLE.md (planos e status da empresa).
 > Níveis: [N1] base · [N2] operação crítica · [N3] escala (ver AGENTS.md §5).

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [1.9.0] — 2026-12-10
+
+### Adicionado
+- **`devops-ci`: prova do ambiente publicado no pipeline de deploy.** Depois do step da hospedagem (Vercel ou Cloudflare), o job roda `scripts/security/deploy-smoke.mjs` contra o domínio de produção e contra o endereço padrão da plataforma (`workers.dev`, `*.vercel.app`), que não pode servir o app. Saída 1 reprova o job. Projeto com código de servidor na hospedagem acrescenta `--protected` e `--dynamic`; com staging, a prova roda lá antes da aprovação de produção.
+- O checklist final pede o `deploy-smoke` sem P0/P1 e, na Cloudflare, o `cloudflare-audit` com token só de leitura, separado do token de deploy.
+
 ## [1.8.0] — 2026-12-10
 
 ### Adicionado

@@ -1,5 +1,17 @@
 # Changelog — padrao-saas
 
+## 3.8.0
+
+**A norma sobe para v3.3.** `docs/standards/` e o manifest mudaram: projetos já instalados seguem a skill `aplicar` §9 ("Norma de 3.2 para 3.3").
+
+- **SECURITY §3.1, códigos de verificação [N1] (regra nova).** Vale para OTP por WhatsApp, SMS ou e-mail, recuperação de senha, magic link e convite que o sistema emite ou confere por conta própria: geração criptográfica, guardado só como hash, expira em até 10 minutos, uso único com consumo atômico, no máximo 5 tentativas, vínculo com usuário, destino e finalidade, rate limit na emissão e na verificação, etapa seguinte só com a verificação registrada no servidor, e nenhum código fixo em produção. Em projeto existente, o que faltar entra no plano.
+- **Hospedagem sem preferência.** SECURITY §6, §8.1 e §10, OPERATIONS §2 e §8, ARCHITECTURE e GCP_MIGRATION nomeiam Vercel e Cloudflare. Segredo fica no cofre da plataforma (variáveis de ambiente da Vercel, secrets de Worker na Cloudflare), nunca em configuração versionada em texto puro (`vars` do `wrangler.jsonc`).
+- **OPERATIONS §2 (regra nova):** preview que roda com os recursos de produção, como as Version URLs da Cloudflare por padrão, fica desligado ou atrás de autenticação.
+- **OPERATIONS §7 (regra nova):** MCP da hospedagem usa credencial só de leitura ou restrita ao ambiente de teste, e toda ferramenta que altera algo fica em `ask`.
+- **`templates/settings/mcp-cloudflare.json` (novo).** No servidor oficial a ferramenta `execute` lê e escreve pela mesma chamada: o modelo põe `execute` em `ask` e avisa que a barreira de verdade é a credencial.
+- **`scripts/security/`** (cópia do saas-shield-br 2.7.0): entraram `deploy-smoke.mjs` (prova por HTTP do ambiente publicado) e `cloudflare-audit.mjs` (conta da Cloudflare pela API, só leitura). O AGENTS.md do kit ganhou o comando `no ar:`, e o `MAINTENANCE.md` a prova depois de cada deploy de produção e a auditoria mensal da conta.
+- Rótulo "Padrão SaaS v3.3" no kit, no SQL de referência e nas skills.
+
 ## 3.7.0
 
 A norma continua v3.2: `docs/standards/` e o manifest não mudaram. Projetos já instalados fazem o merge descrito na skill `aplicar` §9 ("Plugin 3.7").

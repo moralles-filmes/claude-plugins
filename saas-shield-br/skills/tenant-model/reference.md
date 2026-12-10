@@ -1,6 +1,6 @@
 # tenant-model — arquétipos de referência
 
-Cinco arquétipos. A–D foram extraídos de projetos em produção e valem para **projetos existentes**; o E é o padrão do Padrão SaaS v3.2 para **projeto novo**. Todos satisfazem os **invariantes universais** do `SKILL.md`; divergem no formato do tenant, no resolver e no caminho de escrita. Use-os para (a) reconhecer o padrão do projeto ao detectar, (b) escolher template ao gerar (greenfield → E; templates na skill `supabase-migrator`).
+Cinco arquétipos. A–D foram extraídos de projetos em produção e valem para **projetos existentes**; o E é o padrão do Padrão SaaS v3.3 para **projeto novo**. Todos satisfazem os **invariantes universais** do `SKILL.md`; divergem no formato do tenant, no resolver e no caminho de escrita. Use-os para (a) reconhecer o padrão do projeto ao detectar, (b) escolher template ao gerar (greenfield → E; templates na skill `supabase-migrator`).
 
 Legenda do profile em cada bloco: `columns / resolver_kind / write_path / membership`.
 

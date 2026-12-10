@@ -1,5 +1,5 @@
 -- =====================================================================================
--- Padrão SaaS v3.2 — Testes do modelo de acesso (pgTAP)
+-- Padrão SaaS v3.3 — Testes do modelo de acesso (pgTAP)
 -- Rodar no Supabase local: copie para supabase/tests/database/ e execute `supabase test db`.
 -- Pressupõe um adapter de identidade (00_identidade_supabase.sql ou 00_identidade_postgres.sql),
 -- 01_modelo_de_acesso.sql e 02_exemplo_modulo_financeiro.sql aplicados

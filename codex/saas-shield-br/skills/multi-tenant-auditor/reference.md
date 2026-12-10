@@ -1,6 +1,6 @@
 # Multi-Tenant Auditor — Referência
 
-> `<TC>` = coluna(s) de tenant do projeto; `<R>` = resolver canônico; `<WP>` = write_path (skill [tenant-model]). Os exemplos de fronteira seguem o arquétipo E (padrão do Padrão SaaS v3.2); as queries usam `company_id` — troque pelos identificadores do `.claude/tenancy-profile.yml`. As **regras** são agnósticas de arquétipo.
+> `<TC>` = coluna(s) de tenant do projeto; `<R>` = resolver canônico; `<WP>` = write_path (skill [tenant-model]). Os exemplos de fronteira seguem o arquétipo E (padrão do Padrão SaaS v3.3); as queries usam `company_id` — troque pelos identificadores do `.claude/tenancy-profile.yml`. As **regras** são agnósticas de arquétipo.
 
 ## Matriz de severidade
 

@@ -1,4 +1,4 @@
-# Padrão SaaS v3.2
+# Padrão SaaS v3.3
 
 Substitui o kit avulso v3.0 e, antes dele, o `02_PROMPT_MESTRE_ARQUITETURA_SAAS_CLAUDE_CODEX.md` e o `03_PADRAO_UNIVERSAL_INTEGRACOES_API_WEBHOOK_MCP.md`.
 
@@ -41,7 +41,7 @@ padrao-saas/
     templates/sql/               modelo de acesso testado nos adapters Supabase e Postgres puro
                                  (00 identidade, 01 núcleo, 02 exemplo de módulo, 03–04 testes pgTAP)
   tests/                         testes do kit: check-padrao, check-portabilidade e SQL (pgTAP)
-    templates/settings/          regras dos MCPs Supabase e Vercel
+    templates/settings/          regras dos MCPs Supabase, Vercel e Cloudflare
   skills/novo-modulo/            cria, amplia ou remove um módulo, com Definition of Done
   skills/mudanca/                mudança em várias camadas, em fases, com estado em .tasks/<slug>/
 ```
@@ -115,6 +115,18 @@ Norma completa: `docs/standards/ACCESS_CONTROL.md`. Implementação: `skills/apl
 5. Commit, push e `setup-claude` nas máquinas. Em cada projeto: "atualize o padrão SaaS".
 
 **Nunca edite o corpo de um padrão dentro de um projeto.** O `check-padrao.mjs` do projeto acusa; adaptações vão em "Particularidades deste projeto".
+
+## O que mudou da v3.2 para a v3.3
+
+| Mudança | Onde |
+|---|---|
+| Códigos de verificação viraram regra [N1]: geração criptográfica, hash no banco, expiração de até 10 minutos, uso único, 5 tentativas, vínculo com usuário, destino e finalidade, rate limit e nenhuma etapa seguinte sem a verificação registrada no servidor | SECURITY §3.1 |
+| A norma deixou de tratar a Vercel como a hospedagem: segredos, headers, ambientes, previews, cron e filas nomeiam Vercel e Cloudflare | SECURITY §6, §8.1 e §10; OPERATIONS §2 e §8; ARCHITECTURE; GCP_MIGRATION |
+| Preview que roda com os recursos de produção (o padrão das Version URLs da Cloudflare) fica desligado ou atrás de autenticação | OPERATIONS §2 |
+| MCP da hospedagem usa credencial só de leitura ou restrita ao ambiente de teste, com as ferramentas de escrita em `ask` | OPERATIONS §7, templates/settings/mcp-cloudflare.json |
+| Prova do ambiente publicado (`deploy-smoke.mjs`) e auditoria da conta da Cloudflare (`cloudflare-audit.mjs`) no kit | scripts/security/, AGENTS §7, runbooks/MAINTENANCE.md |
+
+Nos outros plugins, na mesma entrega: `saas-shield-br` 2.7.0 traz os dois scripts, com testes, e o `cloudflare-deploy-guard` passa a citar o que a documentação da Cloudflare afirma sobre `workers.dev`, WAF e modo SSL; `saas-builder-br` 1.9.0 põe a prova do ambiente publicado no pipeline de deploy.
 
 ## O que mudou da v3.1 para a v3.2
 
